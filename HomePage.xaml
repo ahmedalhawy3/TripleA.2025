@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:SimpleAccountingAppNew"
         xmlns:oxy="http://oxyplot.org/wpf"
         mc:Ignorable="d"
-        Title="TRIPLE.A v1.0.1 - الصفحة الرئيسية"
+        Title="TRIPLE.A v1.0.2 - الصفحة الرئيسية"
         Height="950"
         Width="1600"
         MinHeight="600"
@@ -112,11 +112,10 @@
                     </Grid>
 
                     <Button x:Name="UpdateButton"
-                            Content="🔄"
                             Background="#27AE60"
                             Foreground="White"
                             BorderThickness="0"
-                            Padding="15,8"
+                            Padding="20,12"
                             Cursor="Hand"
                             Click="UpdateButton_Click"
                             ToolTip="التحقق من التحديثات"
@@ -126,20 +125,19 @@
                                 <Border Background="{TemplateBinding Background}"
                                         CornerRadius="20"
                                         BorderThickness="{TemplateBinding BorderThickness}"
-                                        BorderBrush="{TemplateBinding BorderBrush}">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"/>
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        Padding="20,12">
+                                    <TextBlock Text="🔄" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </ControlTemplate>
                         </Button.Template>
                     </Button>
 
                     <Button x:Name="AboutButton"
-                            Content="ℹ️"
                             Background="#95A5A6"
                             Foreground="White"
                             BorderThickness="0"
-                            Padding="15,8"
+                            Padding="20,12"
                             Cursor="Hand"
                             Click="AboutButton_Click"
                             ToolTip="حول البرنامج"
@@ -149,9 +147,9 @@
                                 <Border Background="{TemplateBinding Background}"
                                         CornerRadius="20"
                                         BorderThickness="{TemplateBinding BorderThickness}"
-                                        BorderBrush="{TemplateBinding BorderBrush}">
-                                    <ContentPresenter HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"/>
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        Padding="20,12">
+                                    <TextBlock Text="ℹ️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                             </ControlTemplate>
                         </Button.Template>

@@ -9,8 +9,8 @@ namespace Packager
         static void Main(string[] args)
         {
             var packId = "TripleAApp";
-            var version = "1.0.1";
-            var releaseDir = @"E:\014\edit\SimpleAccountingAppNew\.publish";
+            var version = "1.0.2";
+            var releaseDir = @"E:\014\edit\SimpleAccountingAppNew\publish_v1.0.2";
             var outputDir = @"E:\014\edit\SimpleAccountingAppNew\Releases";
 
             Console.WriteLine($"Creating Velopack package...");
