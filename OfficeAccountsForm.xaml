@@ -1,0 +1,408 @@
+﻿<Window x:Class="SimpleAccountingAppNew.OfficeAccountsForm"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SimpleAccountingAppNew"
+        xmlns:views="clr-namespace:SimpleAccountingAppNew.Views"
+        xmlns:oxy="http://oxyplot.org/wpf"
+        mc:Ignorable="d"
+        Title="مصروفات المكتب"
+        Height="950" Width="1600"
+        FlowDirection="RightToLeft"
+        Background="#2C3E50"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/CommonStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="HeaderButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="InputLabelStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#BDC3C7"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+
+        <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Background" Value="#34495E"/>
+            <Setter Property="BorderBrush" Value="#7F8C8D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#ECF0F1"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+
+        <Style x:Key="InputComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Background" Value="#2C3E50"/>
+            <Setter Property="BorderBrush" Value="#7F8C8D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#2C3E50"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+
+        <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="#ECF0F1"/>
+            <Setter Property="Foreground" Value="#2C3E50"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="10,5"/>
+        </Style>
+
+        <Style x:Key="InputDatePickerStyle" TargetType="DatePicker">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Background" Value="#34495E"/>
+            <Setter Property="BorderBrush" Value="#7F8C8D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#ECF0F1"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#34495E"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="BottomButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="180"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="Background" Value="#34495E"/>
+            <Setter Property="Foreground" Value="#ECF0F1"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#3498DB"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ActionButtonStyle" TargetType="Button" BasedOn="{StaticResource BottomButtonStyle}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Padding" Value="20,0"/>
+        </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Grid رئيسية تقسم الشاشة إلى محتوى مصروفات المكتب + القائمة الجانبية -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- المحتوى الداخلي لصفحة مصروفات المكتب -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="80"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Background="#2C3E50">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,0">
+                    <Button Content="الرئيسية" Style="{StaticResource UnifiedHomeButtonStyle}" Click="HomeButton_Click"/>
+                    <Button Content="الخروج من البرنامج" Style="{StaticResource UnifiedExitButtonStyle}" Click="ExitButton_Click"/>
+                </StackPanel>
+
+                <TextBlock Grid.Column="1" Text="مصروفات المكتب" Foreground="#ECF0F1" FontSize="28"
+                           FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0">
+                    <Button Content="تصدير Excel" Style="{StaticResource HeaderButtonStyle}" Background="#27AE60" Click="ExportToExcel_Click"/>
+                    <Button Content="تصدير PDF" Style="{StaticResource HeaderButtonStyle}" Background="#E74C3C" Click="ExportToPdf_Click"/>
+                    <Button Content="تحديث" Style="{StaticResource HeaderButtonStyle}" Background="#3498DB" Click="Refresh_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- المحتوى الرئيسي -->
+            <Grid Grid.Row="1" Margin="15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- يسار: القائمة + الفلاتر + الإحصائيات -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- كارت الفلاتر -->
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="🔍 الفلترة" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="الشهر:" Style="{StaticResource InputLabelStyle}"/>
+                                <ComboBox Grid.Column="1" x:Name="MonthComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="MonthComboBox_SelectionChanged"/>
+                                <TextBlock Grid.Column="2" Text="السنة:" Style="{StaticResource InputLabelStyle}"/>
+                                <ComboBox Grid.Column="3" x:Name="YearComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="YearComboBox_SelectionChanged"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Content="تصفية" Style="{StaticResource ActionButtonStyle}" Background="#3498DB" Click="ApplyFilter_Click"/>
+                                <Button Content="مسح الفلتر" Style="{StaticResource ActionButtonStyle}" Background="#4A5F73" Click="ClearFilter_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- كارت ملخص الفئات + الرسم البياني -->
+                    <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="📊 توزيع المصروفات حسب الفئة" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            
+                            <!-- قسمين: القائمة النصية والرسم البياني -->
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="1.2*"/>
+                                </Grid.ColumnDefinitions>
+                                
+                                <!-- القائمة النصية -->
+                                <ItemsControl Grid.Column="0" x:Name="CategorySummaryItemsControl">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="100"/>
+                                                    <ColumnDefinition Width="80"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Category}" Foreground="#ECF0F1" FontSize="13" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Total, StringFormat=N2}" Foreground="#ECF0F1" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Percentage, StringFormat={}{0:F1}%}" Foreground="#27AE60" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="Bold"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                
+                                <!-- الرسم البياني -->
+                                <Border Grid.Column="1" Background="#2C3E50" CornerRadius="8" Margin="10,0,0,0" Padding="10" MinHeight="300">
+                                    <oxy:PlotView x:Name="ExpensePieChart" Model="{Binding PieChartModel}" MinHeight="280"/>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- كارت الإحصائيات -->
+                    <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="📊 الإحصائيات" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#2C3E50" CornerRadius="8" Padding="15" Margin="0,0,5,0">
+                                    <StackPanel>
+                                        <TextBlock Text="إجمالي المصروفات" Foreground="#BDC3C7" FontSize="12"/>
+                                        <TextBlock x:Name="TotalExpensesText" Text="0.00 ج.م" Foreground="#ECF0F1" FontSize="18" FontWeight="Bold" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#2C3E50" CornerRadius="8" Padding="15" Margin="5,0,5,0">
+                                    <StackPanel>
+                                        <TextBlock Text="عدد المصروفات" Foreground="#BDC3C7" FontSize="12"/>
+                                        <TextBlock x:Name="CountExpensesText" Text="0" Foreground="#ECF0F1" FontSize="18" FontWeight="Bold" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="#2C3E50" CornerRadius="8" Padding="15" Margin="5,0,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="أعلى مصروف" Foreground="#BDC3C7" FontSize="12"/>
+                                        <TextBlock x:Name="MaxExpenseText" Text="0.00 ج.م" Foreground="#ECF0F1" FontSize="18" FontWeight="Bold" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- كارت القائمة + الرسم البياني -->
+                    <Border Grid.Row="3" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="📋 قائمة المصروفات" Foreground="White" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBox x:Name="SearchTextBox" Background="#2C3E50" BorderBrush="#4A5F73" Foreground="#ECF0F1" Height="32" Padding="8,0" BorderThickness="1" Margin="0,0,0,10"/>
+                            <DataGrid x:Name="OfficeExpensesDataGrid" Grid.Row="1"
+                                      AutoGenerateColumns="False" IsReadOnly="True"
+                                      AlternatingRowBackground="#3D566E" RowBackground="#2C3E50"
+                                      HeadersVisibility="Column" SelectionMode="Single"
+                                      SelectionChanged="OfficeExpensesDataGrid_SelectionChanged"
+                                      Background="Transparent" BorderThickness="0"
+                                      Foreground="#ECF0F1" FontSize="13">
+                                <DataGrid.Resources>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Foreground" Value="#ECF0F1"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                    </Style>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Foreground" Value="#ECF0F1"/>
+                                        <Setter Property="Background" Value="#34495E"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                    </Style>
+                                </DataGrid.Resources>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="الوصف" Binding="{Binding Description}" Width="140"/>
+                                    <DataGridTextColumn Header="الفئة" Binding="{Binding Category}" Width="110"/>
+                                    <DataGridTextColumn Header="المستلم" Binding="{Binding Receiver}" Width="110"/>
+                                    <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, StringFormat=N2}" Width="85"/>
+                                    <DataGridTextColumn Header="التاريخ" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="85"/>
+                                    <DataGridTextColumn Header="طريقة الدفع" Binding="{Binding PaymentMethod}" Width="95"/>
+                                    <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes}" Width="140"/>
+                                    <DataGridTemplateColumn Header="إجراءات" Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Content="✏️" Margin="3" Padding="8,3" Click="EditExpenseButton_Click" CommandParameter="{Binding}" Style="{StaticResource ActionButtonStyle}" Background="#F39C12" Width="35"/>
+                                                    <Button Content="🗑️" Margin="3" Padding="8,3" Click="DeleteExpenseButton_Click" CommandParameter="{Binding}" Style="{StaticResource ActionButtonStyle}" Background="#E74C3C" Width="35"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- يمين: نموذج الإدخال + الأزرار -->
+                <Grid Grid.Column="1" Margin="10,0,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- كارت الإدخال -->
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,15">
+                                    <TextBlock x:Name="FormTitleTextBlock" Text="إضافة مصروف مكتب" Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                </Grid>
+                                
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="الوصف:" Style="{StaticResource InputLabelStyle}"/>
+                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="DescriptionTextBox" Style="{StaticResource InputTextBoxStyle}"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="الفئة:" Style="{StaticResource InputLabelStyle}"/>
+                                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CategoryComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="CategoryComboBox_SelectionChanged"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="المبلغ:" Style="{StaticResource InputLabelStyle}"/>
+                                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="AmountTextBox" Style="{StaticResource InputTextBoxStyle}" PreviewTextInput="AmountTextBox_PreviewTextInput"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="التاريخ:" Style="{StaticResource InputLabelStyle}"/>
+                                    <DatePicker Grid.Row="3" Grid.Column="1" x:Name="DatePicker" Style="{StaticResource InputDatePickerStyle}" SelectedDateFormat="Short"/>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="حساب الخزينة/طريقة الدفع:" Style="{StaticResource InputLabelStyle}"/>
+                                    <ComboBox Grid.Row="4" Grid.Column="1" x:Name="TreasuryAccountComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="TreasuryAccountComboBox_SelectionChanged"/>
+
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="الموظف (للعهدة):" Style="{StaticResource InputLabelStyle}" Visibility="Collapsed" x:Name="EmployeeAdvanceLabel"/>
+                                    <ComboBox Grid.Row="5" Grid.Column="1" x:Name="EmployeeAdvanceComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" Visibility="Collapsed" DisplayMemberPath="Name"/>
+
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="المستلم:" Style="{StaticResource InputLabelStyle}"/>
+                                    <ComboBox Grid.Row="6" Grid.Column="1" x:Name="ReceiverEmployeeComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" Visibility="Collapsed"/>
+                                    <TextBox Grid.Row="6" Grid.Column="1" x:Name="ReceiverOtherTextBox" Style="{StaticResource InputTextBoxStyle}" Visibility="Visible"/>
+
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="ملاحظات:" Style="{StaticResource InputLabelStyle}"/>
+                                    <TextBox Grid.Row="7" Grid.Column="1" x:Name="NotesTextBox" Style="{StaticResource InputTextBoxStyle}"
+                                             AcceptsReturn="True" TextWrapping="Wrap" Height="80"/>
+
+                                    <StackPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                                HorizontalAlignment="Right" Margin="0,15,0,0">
+                                        <Button x:Name="SaveButton" Content="💾 حفظ" Style="{StaticResource ActionButtonStyle}" Background="#2ECC71" Padding="20,0" Width="120" Click="SaveExpenseButton_Click" IsEnabled="False"/>
+                                        <Button x:Name="CancelButton" Content="❌ إلغاء" Style="{StaticResource ActionButtonStyle}" Background="#E74C3C" Padding="20,0" Width="120" Click="CancelButton_Click" IsEnabled="False"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- القائمة الجانبية الموحدة في العمود الأيمن -->
+        <views:SidebarControl Grid.Column="1" VerticalAlignment="Stretch"/>
+    </Grid>
+</Window>
