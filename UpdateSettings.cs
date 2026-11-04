@@ -6,8 +6,8 @@ namespace SimpleAccountingAppNew
     public class UpdateSettings
     {
         public string UpdateSource { get; set; } = "github"; // "github" or "web"
-        public string GitHubOwner { get; set; } = ""; // e.g., "triple-a-app"
-        public string GitHubRepo { get; set; } = ""; // e.g., "releases"
+        public string GitHubOwner { get; set; } = "ahmedalhawy3"; // e.g., "triple-a-app"
+        public string GitHubRepo { get; set; } = "TripleA-Releases"; // e.g., "releases"
         public string UpdateUrl { get; set; } = ""; // for SimpleWebSource
         public string Channel { get; set; } = "stable"; // "stable" or "beta"
         public string MinimumVersion { get; set; } = ""; // for forced updates
@@ -27,6 +27,7 @@ namespace SimpleAccountingAppNew
                 }
             }
             catch { }
+            // Return default settings if file doesn't exist
             return new UpdateSettings();
         }
 
