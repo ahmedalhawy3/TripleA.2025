@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:SimpleAccountingAppNew"
         xmlns:oxy="http://oxyplot.org/wpf"
         mc:Ignorable="d"
-        Title="TRIPLE.A v1.0.2 - الصفحة الرئيسية"
+        Title="TRIPLE.A v1.0.3 - الصفحة الرئيسية"
         Height="950"
         Width="1600"
         MinHeight="600"
@@ -714,6 +714,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 
                 <StackPanel Grid.Column="0" Orientation="Horizontal">
@@ -723,7 +724,16 @@
                               VerticalAlignment="Center"/>
                 </StackPanel>
                 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0">
+                    <TextBlock x:Name="VersionTextBlock" 
+                              Text="الإصدار الحالي: 1.0.3 - آخر تحديث: 4 نوفمبر 2026" 
+                              FontSize="12" 
+                              Foreground="#FF69B4"
+                              FontWeight="SemiBold"
+                              VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="20,0,0,0">
                     <TextBlock x:Name="DateTimeTextBlock" 
                               Text="" 
                               FontSize="12" 
