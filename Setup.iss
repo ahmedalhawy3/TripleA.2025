@@ -1,20 +1,81 @@
+; TRIPLE.A - نظام المحاسبة الهندسية المتكامل
+; معالج تثبيت احترافي باستخدام Inno Setup
+
+#define MyAppName "TRIPLE.A"
+#define MyAppPublisher "HCO Engineering Consultancy"
+#define MyAppURL "https://github.com/ahmedalhawy3/TripleA.2025"
+#define MyAppExeName "TRIPLE.A"
+#define MyAppVersion "1.0.11"
+#define MyAppAssocName "TRIPLE.A Accounting System"
+#define MyAppAssocExt ".triplea"
+
 [Setup]
-AppName=TRIPLE.A
-AppVersion=2.6.0
-DefaultDirName={pf}\TRIPLE.A
+AppId={{8F3E9A2D-5C7B-4E8F-9A1B-2C3D4E5F6A7B}
+AppName={#MyAppName}
+AppVersion={#MyAppVersion}
+AppPublisher={#MyAppPublisher}
+AppPublisherURL={#MyAppURL}
+AppSupportURL={#MyAppURL}
+AppUpdatesURL={#MyAppURL}
+DefaultDirName={autopf}\TRIPLE.A
 DefaultGroupName=TRIPLE.A
-OutputBaseFilename=TRIPLE.A_Setup_V2.6
+AllowNoIcons=yes
+OutputDir=E:\014\edit\SimpleAccountingAppNew\Releases
+OutputBaseFilename=triplea.v{#MyAppVersion}
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
-UninstallDisplayIcon={app}\TRIPLE.A.exe
+DisableDirPage=no
+DisableProgramGroupPage=no
+UninstallDisplayIcon={app}\{#MyAppExeName}
+CreateAppDir=yes
+LicenseFile=E:\014\edit\SimpleAccountingAppNew\LICENSE.txt
+SetupIconFile=E:\014\edit\SimpleAccountingAppNew\RIPLE A.ico
+CloseApplications=yes
+RestartApplications=no
+PrivilegesRequired=admin
+
+[Languages]
+Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "إنشاء أيقونة على سطح المكتب"; GroupDescription: "أيقونات إضافية:"; Flags: unchecked
+Name: "quicklaunchicon"; Description: "إنشاء أيقونة في شريط التشغيل السريع"; GroupDescription: "أيقونات إضافية:"; Flags: unchecked
 
 [Files]
-Source: "publish_v2.6\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Main application files
+Source: "E:\014\edit\SimpleAccountingAppNew\publish_v{#MyAppVersion}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+; Version file for About window and UpdateService
+Source: "E:\014\edit\SimpleAccountingAppNew\version.json"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{userdesktop}\TRIPLE.A"; Filename: "{app}\TRIPLE.A.exe"
-Name: "{group}\TRIPLE.A"; Filename: "{app}\TRIPLE.A.exe"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\إلغاء التثبيت"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: quicklaunchicon
 
 [Run]
-Filename: "{app}\TRIPLE.A.exe"; Description: "تشغيل TRIPLE.A"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "تشغيل {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait runasoriginaluser skipifnotsilent
+
+[Registry]
+Root: HKLM; Subkey: "Software\{#MyAppName}"; ValueType: string; ValueName: "Version"; ValueData: "{#MyAppVersion}"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "Software\{#MyAppName}"; ValueType: string; ValueName: "InstallPath"; ValueData: "{app}"
+
+[UninstallDelete]
+; Don't delete user data
+Type: files; Name: "{app}\*.log"
+
+[Code]
+function InitializeSetup(): Boolean;
+var
+  ResultCode: Integer;
+begin
+  // إغلاق TRIPLE.A.exe قبل التثبيت لتجنب مشكلة الملفات المغلولة
+  Exec('taskkill', '/F /IM TRIPLE.A.exe', '', SW_HIDE, ewNoWait, ResultCode);
+  // انتظار 3 ثوانٍ للتأكد من إغلاق الملفات
+  Sleep(3000);
+  Result := True;
+end;
