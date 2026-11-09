@@ -104,6 +104,33 @@
 
                 <Separator Margin="0,10"/>
 
+                <TextBlock Text="معلومات التواصل:" 
+                           FontWeight="SemiBold" 
+                           Foreground="#2C3E50"
+                           Margin="0,10,0,5"/>
+                <Grid Margin="0,0,0,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBlock Grid.Column="0" 
+                               Text="البريد الإلكتروني:" 
+                               FontWeight="SemiBold" 
+                               Foreground="#2C3E50"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" 
+                               Text="eng.elhawy@gmail.com" 
+                               Foreground="#3498DB"
+                               TextDecorations="Underline"
+                               Cursor="Hand"
+                               VerticalAlignment="Center"
+                               Margin="10,0,0,0"
+                               MouseLeftButtonDown="Email_MouseLeftButtonDown"/>
+                </Grid>
+
+                <Separator Margin="0,10"/>
+
                 <TextBlock Text="حول البرنامج:" 
                            FontWeight="SemiBold" 
                            Foreground="#2C3E50"
