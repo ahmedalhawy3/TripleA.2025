@@ -5,7 +5,7 @@
 #define MyAppPublisher "HCO Engineering Consultancy"
 #define MyAppURL "https://github.com/ahmedalhawy3/TripleA.2025"
 #define MyAppExeName "TRIPLE.A"
-#define MyAppVersion "1.0.12"
+#define MyAppVersion "1.0.13"
 #define MyAppAssocName "TRIPLE.A Accounting System"
 #define MyAppAssocExt ".triplea"
 
@@ -40,21 +40,24 @@ Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "إنشاء أيقونة على سطح المكتب"; GroupDescription: "أيقونات إضافية:"; Flags: unchecked
-Name: "quicklaunchicon"; Description: "إنشاء أيقونة في شريط التشغيل السريع"; GroupDescription: "أيقونات إضافية:"; Flags: unchecked
+Name: "desktopicon"; Description: "إنشاء أيقونة على سطح المكتب"; GroupDescription: "أيقونات إضافية:"
+Name: "quicklaunchicon"; Description: "إنشاء أيقونة في شريط التشغيل السريع"; GroupDescription: "أيقونات إضافية:"
 
 [Files]
 ; Main application files
 Source: "E:\014\edit\SimpleAccountingAppNew\publish_v{#MyAppVersion}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+; Icon file
+Source: "E:\014\edit\SimpleAccountingAppNew\RIPLE A.ico"; DestDir: "{app}"; Flags: ignoreversion
+
 ; Version file for About window and UpdateService
 Source: "E:\014\edit\SimpleAccountingAppNew\version.json"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\RIPLE A.ico"
 Name: "{group}\إلغاء التثبيت"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
-Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: quicklaunchicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\RIPLE A.ico"; Tasks: desktopicon
+Name: "{userappdata}\Microsoft\Internet Explorer\Quick Launch\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\RIPLE A.ico"; Tasks: quicklaunchicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "تشغيل {#MyAppName}"; Flags: nowait postinstall skipifsilent

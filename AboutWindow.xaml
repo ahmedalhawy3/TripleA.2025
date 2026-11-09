@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="حول برنامج TRIPLE.A" 
-        Height="450" 
+        Height="550" 
         Width="600"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -47,7 +47,8 @@
                 BorderThickness="1" 
                 CornerRadius="5" 
                 Padding="20">
-            <StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="300">
+                <StackPanel>
                 <Grid Margin="0,0,0,15">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -164,6 +165,7 @@
                            TextWrapping="Wrap"
                            Margin="20,0,0,0"/>
             </StackPanel>
+            </ScrollViewer>
         </Border>
 
         <!-- Footer -->
