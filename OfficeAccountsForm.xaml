@@ -84,7 +84,7 @@
             <Setter Property="Background" Value="#34495E"/>
             <Setter Property="BorderBrush" Value="#7F8C8D"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="#ECF0F1"/>
+            <Setter Property="Foreground" Value="Black"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -194,10 +194,16 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="الشهر:" Style="{StaticResource InputLabelStyle}"/>
-                                <ComboBox Grid.Column="1" x:Name="MonthComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="MonthComboBox_SelectionChanged"/>
-                                <TextBlock Grid.Column="2" Text="السنة:" Style="{StaticResource InputLabelStyle}"/>
-                                <ComboBox Grid.Column="3" x:Name="YearComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="YearComboBox_SelectionChanged"/>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="نوع المصروف:" Style="{StaticResource InputLabelStyle}"/>
+                                <ComboBox Grid.Row="0" Grid.Column="1" x:Name="ExpenseTypeFilterComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="ExpenseTypeFilterComboBox_SelectionChanged"/>
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="الشهر:" Style="{StaticResource InputLabelStyle}"/>
+                                <ComboBox Grid.Row="0" Grid.Column="3" x:Name="MonthComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="MonthComboBox_SelectionChanged"/>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="السنة:" Style="{StaticResource InputLabelStyle}"/>
+                                <ComboBox Grid.Row="1" Grid.Column="1" x:Name="YearComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="YearComboBox_SelectionChanged"/>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                 <Button Content="تصفية" Style="{StaticResource ActionButtonStyle}" Background="#3498DB" Click="ApplyFilter_Click"/>
@@ -308,13 +314,14 @@
                                     </Style>
                                 </DataGrid.Resources>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="الوصف" Binding="{Binding Description}" Width="140"/>
-                                    <DataGridTextColumn Header="الفئة" Binding="{Binding Category}" Width="110"/>
-                                    <DataGridTextColumn Header="المستلم" Binding="{Binding Receiver}" Width="110"/>
-                                    <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, StringFormat=N2}" Width="85"/>
-                                    <DataGridTextColumn Header="التاريخ" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="85"/>
-                                    <DataGridTextColumn Header="طريقة الدفع" Binding="{Binding PaymentMethod}" Width="95"/>
-                                    <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes}" Width="140"/>
+                                    <DataGridTextColumn Header="النوع" Binding="{Binding ExpenseType}" Width="80"/>
+                                    <DataGridTextColumn Header="الوصف" Binding="{Binding Description}" Width="120"/>
+                                    <DataGridTextColumn Header="الفئة" Binding="{Binding Category}" Width="100"/>
+                                    <DataGridTextColumn Header="المستلم" Binding="{Binding Receiver}" Width="100"/>
+                                    <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, StringFormat=N2}" Width="80"/>
+                                    <DataGridTextColumn Header="التاريخ" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="80"/>
+                                    <DataGridTextColumn Header="طريقة الدفع" Binding="{Binding PaymentMethod}" Width="90"/>
+                                    <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes}" Width="120"/>
                                     <DataGridTemplateColumn Header="إجراءات" Width="Auto">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -361,35 +368,40 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
 
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="الوصف:" Style="{StaticResource InputLabelStyle}"/>
-                                    <TextBox Grid.Row="0" Grid.Column="1" x:Name="DescriptionTextBox" Style="{StaticResource InputTextBoxStyle}"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="نوع المصروف:" Style="{StaticResource InputLabelStyle}"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" x:Name="ExpenseTypeComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="ExpenseTypeComboBox_SelectionChanged"/>
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="الفئة:" Style="{StaticResource InputLabelStyle}"/>
-                                    <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CategoryComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="CategoryComboBox_SelectionChanged"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="الوصف:" Style="{StaticResource InputLabelStyle}"/>
+                                    <TextBox Grid.Row="1" Grid.Column="1" x:Name="DescriptionTextBox" Style="{StaticResource InputTextBoxStyle}"/>
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="المبلغ:" Style="{StaticResource InputLabelStyle}"/>
-                                    <TextBox Grid.Row="2" Grid.Column="1" x:Name="AmountTextBox" Style="{StaticResource InputTextBoxStyle}" PreviewTextInput="AmountTextBox_PreviewTextInput"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="الفئة:" Style="{StaticResource InputLabelStyle}"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CategoryComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="CategoryComboBox_SelectionChanged"/>
 
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="التاريخ:" Style="{StaticResource InputLabelStyle}"/>
-                                    <DatePicker Grid.Row="3" Grid.Column="1" x:Name="DatePicker" Style="{StaticResource InputDatePickerStyle}" SelectedDateFormat="Short"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="المبلغ:" Style="{StaticResource InputLabelStyle}"/>
+                                    <TextBox Grid.Row="3" Grid.Column="1" x:Name="AmountTextBox" Style="{StaticResource InputTextBoxStyle}" PreviewTextInput="AmountTextBox_PreviewTextInput"/>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="حساب الخزينة/طريقة الدفع:" Style="{StaticResource InputLabelStyle}"/>
-                                    <ComboBox Grid.Row="4" Grid.Column="1" x:Name="TreasuryAccountComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="TreasuryAccountComboBox_SelectionChanged"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="التاريخ:" Style="{StaticResource InputLabelStyle}"/>
+                                    <DatePicker Grid.Row="4" Grid.Column="1" x:Name="DatePicker" Style="{StaticResource InputDatePickerStyle}" SelectedDateFormat="Short"/>
 
-                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="الموظف (للعهدة):" Style="{StaticResource InputLabelStyle}" Visibility="Collapsed" x:Name="EmployeeAdvanceLabel"/>
-                                    <ComboBox Grid.Row="5" Grid.Column="1" x:Name="EmployeeAdvanceComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" Visibility="Collapsed" DisplayMemberPath="Name"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="حساب الخزينة/طريقة الدفع:" Style="{StaticResource InputLabelStyle}"/>
+                                    <ComboBox Grid.Row="5" Grid.Column="1" x:Name="TreasuryAccountComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" SelectionChanged="TreasuryAccountComboBox_SelectionChanged"/>
 
-                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="المستلم:" Style="{StaticResource InputLabelStyle}"/>
-                                    <ComboBox Grid.Row="6" Grid.Column="1" x:Name="ReceiverEmployeeComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" Visibility="Collapsed"/>
-                                    <TextBox Grid.Row="6" Grid.Column="1" x:Name="ReceiverOtherTextBox" Style="{StaticResource InputTextBoxStyle}" Visibility="Visible"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="الموظف (للعهدة):" Style="{StaticResource InputLabelStyle}" Visibility="Collapsed" x:Name="EmployeeAdvanceLabel"/>
+                                    <ComboBox Grid.Row="6" Grid.Column="1" x:Name="EmployeeAdvanceComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" Visibility="Collapsed" DisplayMemberPath="Name"/>
 
-                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="ملاحظات:" Style="{StaticResource InputLabelStyle}"/>
-                                    <TextBox Grid.Row="7" Grid.Column="1" x:Name="NotesTextBox" Style="{StaticResource InputTextBoxStyle}"
+                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="المستلم:" Style="{StaticResource InputLabelStyle}"/>
+                                    <ComboBox Grid.Row="7" Grid.Column="1" x:Name="ReceiverEmployeeComboBox" Style="{StaticResource InputComboBoxStyle}" ItemContainerStyle="{StaticResource ComboBoxItemStyle}" Visibility="Collapsed"/>
+                                    <TextBox Grid.Row="7" Grid.Column="1" x:Name="ReceiverOtherTextBox" Style="{StaticResource InputTextBoxStyle}" Visibility="Visible"/>
+
+                                    <TextBlock Grid.Row="8" Grid.Column="0" Text="ملاحظات:" Style="{StaticResource InputLabelStyle}"/>
+                                    <TextBox Grid.Row="8" Grid.Column="1" x:Name="NotesTextBox" Style="{StaticResource InputTextBoxStyle}"
                                              AcceptsReturn="True" TextWrapping="Wrap" Height="80"/>
 
-                                    <StackPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
+                                    <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
                                                 HorizontalAlignment="Right" Margin="0,15,0,0">
                                         <Button x:Name="SaveButton" Content="💾 حفظ" Style="{StaticResource ActionButtonStyle}" Background="#2ECC71" Padding="20,0" Width="120" Click="SaveExpenseButton_Click" IsEnabled="False"/>
                                         <Button x:Name="CancelButton" Content="❌ إلغاء" Style="{StaticResource ActionButtonStyle}" Background="#E74C3C" Padding="20,0" Width="120" Click="CancelButton_Click" IsEnabled="False"/>

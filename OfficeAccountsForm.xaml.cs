@@ -33,11 +33,13 @@ namespace SimpleAccountingAppNew
             _dbContext = new AppDbContext();
             OfficeExpensesDataGrid.ItemsSource = _officeExpenses;
 
-            CategoryComboBox.ItemsSource = new List<string>
-            {
-                "رواتب الموظفين", "إيجار", "فواتير (كهرباء، مياه، إنترنت)",
-                "لوازم مكتبية", "صيانة", "نفقات تسويق", "ضرائب ورسوم", "أخرى"
-            };
+            ExpenseTypeComboBox.ItemsSource = new List<string> { "مكتب", "شخصي" };
+            ExpenseTypeComboBox.SelectedValue = "مكتب";
+
+            ExpenseTypeFilterComboBox.ItemsSource = new List<string> { "الكل", "مكتب", "شخصي" };
+            ExpenseTypeFilterComboBox.SelectedValue = "الكل";
+
+            UpdateCategoriesBasedOnExpenseType();
 
 
             MonthComboBox.ItemsSource = new List<string>
@@ -61,6 +63,8 @@ namespace SimpleAccountingAppNew
             // قائمة ثابتة لطرق الدفع (4 حسابات رئيسية فقط)
             TreasuryAccountComboBox.ItemsSource = new List<string> { "كاش", "حساب بنكي", "محفظة", "من العهدة" };
 
+            ExpenseTypeComboBox.SelectionChanged += ExpenseTypeComboBox_SelectionChanged;
+
             LoadOfficeExpenses();
             CategoryComboBox_SelectionChanged(null, null);
             UpdateCurrentTotal();
@@ -73,6 +77,32 @@ namespace SimpleAccountingAppNew
             EnableInputFields(true);
             SaveButton.IsEnabled = true;
             CancelButton.IsEnabled = true;
+        }
+
+        private void ExpenseTypeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateCategoriesBasedOnExpenseType();
+        }
+
+        private void UpdateCategoriesBasedOnExpenseType()
+        {
+            string expenseType = ExpenseTypeComboBox.SelectedItem?.ToString() ?? "مكتب";
+
+            if (expenseType == "مكتب")
+            {
+                CategoryComboBox.ItemsSource = new List<string>
+                {
+                    "رواتب الموظفين", "إيجار", "فواتير (كهرباء، مياه، إنترنت)",
+                    "لوازم مكتبية", "صيانة", "نفقات تسويق", "ضرائب ورسوم", "أخرى"
+                };
+            }
+            else if (expenseType == "شخصي")
+            {
+                CategoryComboBox.ItemsSource = new List<string>
+                {
+                    "أكل", "نقل", "ملابس", "فواتير منزلية", "صحة", "تعليم", "ترفيه", "أخرى"
+                };
+            }
         }
 
         private void LoadCompanyLogo()
@@ -252,6 +282,7 @@ namespace SimpleAccountingAppNew
             expense.Description = DescriptionTextBox.Text?.Trim() ?? "";
             expense.Amount = decimal.Parse(AmountTextBox.Text);
             expense.Date = DatePicker.SelectedDate ?? DateTime.Today;
+            expense.ExpenseType = ExpenseTypeComboBox.SelectedItem?.ToString() ?? "مكتب";
             expense.Category = CategoryComboBox.SelectedItem?.ToString() ?? "أخرى";
             expense.Notes = NotesTextBox.Text;
             expense.Receiver = (CategoryComboBox.SelectedItem?.ToString() == "رواتب الموظفين")
@@ -433,7 +464,11 @@ namespace SimpleAccountingAppNew
                     SharedServices.TreasuryEvents.RaiseTransactionUpdated();
 
                     LoadOfficeExpenses();
-                    CancelButton_Click(null, null);
+                    ClearInputFields();
+                    EnableInputFields(true);
+                    SaveButton.IsEnabled = true;
+                    CancelButton.IsEnabled = true;
+                    FormTitleTextBlock.Text = "إضافة مصروف جديد";
                     MessageBox.Show("تم الحفظ بنجاح", "تم", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
@@ -471,7 +506,11 @@ namespace SimpleAccountingAppNew
                     _dbContext.SaveChanges();
                     SharedServices.TreasuryEvents.RaiseTransactionUpdated();
                     LoadOfficeExpenses();
-                    CancelButton_Click(null, null);
+                    ClearInputFields();
+                    EnableInputFields(true);
+                    SaveButton.IsEnabled = true;
+                    CancelButton.IsEnabled = true;
+                    FormTitleTextBlock.Text = "إضافة مصروف جديد";
                     MessageBox.Show("تم الحفظ بنجاح", "تم", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
@@ -846,6 +885,7 @@ namespace SimpleAccountingAppNew
         {
             MonthComboBox.SelectedIndex = 0;
             YearComboBox.SelectedValue = DateTime.Now.Year.ToString();
+            ExpenseTypeFilterComboBox.SelectedValue = "الكل";
             LoadOfficeExpenses();
             UpdateStatistics();
         }
@@ -856,6 +896,11 @@ namespace SimpleAccountingAppNew
         }
 
         private void YearComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            ApplyFilter();
+        }
+
+        private void ExpenseTypeFilterComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ApplyFilter();
         }
@@ -878,10 +923,21 @@ namespace SimpleAccountingAppNew
                 end = start.Value.AddMonths(1).AddDays(-1);
             }
             _officeExpenses.Clear();
-            var filtered = _dbContext.OfficeExpenses
-                .Where(o => o.Date >= start && o.Date <= end)
+
+            var query = _dbContext.OfficeExpenses
+                .Where(o => o.Date >= start && o.Date <= end);
+
+            // تصفية حسب نوع المصروف
+            string expenseTypeFilter = ExpenseTypeFilterComboBox.SelectedItem?.ToString() ?? "الكل";
+            if (expenseTypeFilter != "الكل")
+            {
+                query = query.Where(o => o.ExpenseType == expenseTypeFilter);
+            }
+
+            var filtered = query
                 .OrderByDescending(o => o.Date)
                 .ToList();
+
             foreach (var item in filtered)
                 _officeExpenses.Add(item);
             UpdateCurrentTotal();
@@ -911,6 +967,16 @@ namespace SimpleAccountingAppNew
                 MessageBox.Show("اختر التاريخ", "تنبيه");
                 return false;
             }
+            if (ExpenseTypeComboBox.SelectedItem == null)
+            {
+                MessageBox.Show("اختر نوع المصروف", "تنبيه");
+                return false;
+            }
+            if (CategoryComboBox.SelectedItem == null)
+            {
+                MessageBox.Show("اختر الفئة", "تنبيه");
+                return false;
+            }
             return true;
         }
 
@@ -919,6 +985,8 @@ namespace SimpleAccountingAppNew
             DescriptionTextBox.Text = exp.Description;
             AmountTextBox.Text = exp.Amount.ToString("N2");
             DatePicker.SelectedDate = exp.Date;
+            ExpenseTypeComboBox.SelectedItem = exp.ExpenseType ?? "مكتب";
+            UpdateCategoriesBasedOnExpenseType();
             CategoryComboBox.SelectedItem = exp.Category;
             TreasuryAccountComboBox.SelectedItem = exp.PaymentMethod;
             NotesTextBox.Text = exp.Notes ?? "";
@@ -937,6 +1005,8 @@ namespace SimpleAccountingAppNew
             DescriptionTextBox.Clear();
             AmountTextBox.Clear();
             DatePicker.SelectedDate = DateTime.Today;
+            ExpenseTypeComboBox.SelectedValue = "مكتب";
+            UpdateCategoriesBasedOnExpenseType();
             CategoryComboBox.SelectedIndex = 0;
             TreasuryAccountComboBox.SelectedIndex = -1;
             NotesTextBox.Clear();
@@ -949,6 +1019,7 @@ namespace SimpleAccountingAppNew
             DescriptionTextBox.IsEnabled = enable;
             AmountTextBox.IsEnabled = enable;
             DatePicker.IsEnabled = enable;
+            ExpenseTypeComboBox.IsEnabled = enable;
             CategoryComboBox.IsEnabled = enable;
             TreasuryAccountComboBox.IsEnabled = enable;
             NotesTextBox.IsEnabled = enable;

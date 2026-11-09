@@ -10,7 +10,7 @@
     <ApplicationIcon>RIPLE A.ico</ApplicationIcon>
     <AssemblyName>TRIPLE.A</AssemblyName>
     <ProductName>TRIPLE.A</ProductName>
-    <Version>1.0.11</Version>
+    <Version>1.0.12</Version>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
   </PropertyGroup>
