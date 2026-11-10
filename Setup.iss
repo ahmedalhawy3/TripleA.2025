@@ -4,8 +4,8 @@
 #define MyAppName "TRIPLE.A"
 #define MyAppPublisher "HCO Engineering Consultancy"
 #define MyAppURL "https://github.com/ahmedalhawy3/TripleA.2025"
-#define MyAppExeName "TRIPLE.A"
-#define MyAppVersion "1.0.13"
+#define MyAppExeName "TRIPLE.A.exe"
+#define MyAppVersion "1.0.15"
 #define MyAppAssocName "TRIPLE.A Accounting System"
 #define MyAppAssocExt ".triplea"
 

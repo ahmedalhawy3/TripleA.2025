@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:SimpleAccountingAppNew"
         xmlns:oxy="http://oxyplot.org/wpf"
         mc:Ignorable="d"
-        Title="TRIPLE.A v1.0.3 - الصفحة الرئيسية"
+        Title="TRIPLE.A - الصفحة الرئيسية"
         Height="950"
         Width="1600"
         MinHeight="600"
@@ -726,9 +726,9 @@
                 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0">
                     <TextBlock x:Name="VersionTextBlock" 
-                              Text="الإصدار الحالي: 1.0.3 - آخر تحديث: 4 نوفمبر 2026" 
+                              Text="" 
                               FontSize="12" 
-                              Foreground="#FF69B4"
+                              Foreground="#32CD32"
                               FontWeight="SemiBold"
                               VerticalAlignment="Center"/>
                 </StackPanel>

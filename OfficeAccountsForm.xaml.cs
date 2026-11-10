@@ -625,12 +625,12 @@ namespace SimpleAccountingAppNew
                 ws.Cell(1, 1).Value = "تقرير مصروفات المكتب";
                 ws.Cell(1, 1).Style.Font.FontSize = 18;
                 ws.Cell(1, 1).Style.Font.Bold = true;
-                ws.Range("A1:H1").Merge();
-                ws.Range("A1:H1").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                ws.Range("A1:H1").Style.Fill.BackgroundColor = XLColor.FromHtml("#D6EAF8");
+                ws.Range("A1:I1").Merge();
+                ws.Range("A1:I1").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                ws.Range("A1:I1").Style.Fill.BackgroundColor = XLColor.FromHtml("#D6EAF8");
 
                 // جدول التفاصيل
-                string[] headers = { "م", "الوصف", "الفئة", "المستلم", "المبلغ (ج.م)", "التاريخ", "طريقة الدفع", "ملاحظات" };
+                string[] headers = { "م", "نوع المصروف", "الوصف", "الفئة", "المستلم", "المبلغ (ج.م)", "التاريخ", "طريقة الدفع", "ملاحظات" };
                 for (int col = 1; col <= headers.Length; col++)
                 {
                     ws.Cell(3, col).Value = headers[col - 1];
@@ -642,21 +642,23 @@ namespace SimpleAccountingAppNew
 
                 int row = 4;
                 int index = 1;
-                foreach (var exp in _officeExpenses)
+                var filteredExpenses = GetFilteredExpenses();
+                foreach (var exp in filteredExpenses)
                 {
                     ws.Cell(row, 1).Value = index++;
-                    ws.Cell(row, 2).Value = exp.Description;
-                    ws.Cell(row, 3).Value = exp.Category;
-                    ws.Cell(row, 4).Value = exp.Receiver;
-                    ws.Cell(row, 5).Value = exp.Amount;
-                    ws.Cell(row, 5).Style.NumberFormat.Format = "#,##0.00";
-                    ws.Cell(row, 6).Value = exp.Date.ToString("dd/MM/yyyy");
-                    ws.Cell(row, 7).Value = exp.PaymentMethod;
-                    ws.Cell(row, 8).Value = exp.Notes;
+                    ws.Cell(row, 2).Value = exp.ExpenseType ?? "غير محدد";
+                    ws.Cell(row, 3).Value = exp.Description;
+                    ws.Cell(row, 4).Value = exp.Category;
+                    ws.Cell(row, 5).Value = exp.Receiver;
+                    ws.Cell(row, 6).Value = exp.Amount;
+                    ws.Cell(row, 6).Style.NumberFormat.Format = "#,##0.00";
+                    ws.Cell(row, 7).Value = exp.Date.ToString("dd/MM/yyyy");
+                    ws.Cell(row, 8).Value = exp.PaymentMethod;
+                    ws.Cell(row, 9).Value = exp.Notes;
 
-                    ws.Range(row, 1, row, 8).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    ws.Range(row, 1, row, 9).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
                     if (row % 2 == 0)
-                        ws.Range(row, 1, row, 8).Style.Fill.BackgroundColor = XLColor.FromHtml("#F9FAFB");
+                        ws.Range(row, 1, row, 9).Style.Fill.BackgroundColor = XLColor.FromHtml("#F9FAFB");
 
                     row++;
                 }
@@ -676,7 +678,7 @@ namespace SimpleAccountingAppNew
                 ws.Range($"A{summaryStart + 1}:C{summaryStart + 1}").Style.Font.Bold = true;
                 ws.Range($"A{summaryStart + 1}:C{summaryStart + 1}").Style.Fill.BackgroundColor = XLColor.FromHtml("#D1FAE5");
 
-                var categorySummary = _officeExpenses
+                var categorySummary = filteredExpenses
                     .GroupBy(e => e.Category ?? "غير محدد")
                     .Select(g => new { Category = g.Key, Total = g.Sum(x => x.Amount), Count = g.Count() })
                     .OrderByDescending(g => g.Total);
@@ -752,11 +754,12 @@ namespace SimpleAccountingAppNew
                         {
                             container.Column(column =>
                             {
-                                column.Item().Element(c => ComposeExpensesSummary(c, _officeExpenses.ToList()));
+                                var filteredExpenses = GetFilteredExpenses();
+                                column.Item().Element(c => ComposeExpensesSummary(c, filteredExpenses));
                                 column.Item().Height(20);
-                                column.Item().Element(c => ComposeExpensesTable(c, _officeExpenses.ToList()));
+                                column.Item().Element(c => ComposeExpensesTable(c, filteredExpenses));
                                 column.Item().Height(20);
-                                column.Item().Element(c => ComposeCategorySummary(c, _officeExpenses.ToList()));
+                                column.Item().Element(c => ComposeCategorySummary(c, filteredExpenses));
                             });
                         });
 
@@ -808,6 +811,7 @@ namespace SimpleAccountingAppNew
                 table.ColumnsDefinition(columns =>
                 {
                     columns.ConstantColumn(30f);
+                    columns.RelativeColumn(1f);
                     columns.RelativeColumn(2f);
                     columns.RelativeColumn(1.5f);
                     columns.RelativeColumn(1.5f);
@@ -820,6 +824,7 @@ namespace SimpleAccountingAppNew
                 table.Header(header =>
                 {
                     header.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Background("#34495E").Padding(5).AlignCenter().Text("م").FontColor("#ECF0F1").FontSize(10f).Bold());
+                    header.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Background("#34495E").Padding(5).AlignCenter().Text("نوع المصروف").FontColor("#ECF0F1").FontSize(10f).Bold());
                     header.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Background("#34495E").Padding(5).AlignCenter().Text("الوصف").FontColor("#ECF0F1").FontSize(10f).Bold());
                     header.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Background("#34495E").Padding(5).AlignCenter().Text("الفئة").FontColor("#ECF0F1").FontSize(10f).Bold());
                     header.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Background("#34495E").Padding(5).AlignCenter().Text("المستلم").FontColor("#ECF0F1").FontSize(10f).Bold());
@@ -833,6 +838,7 @@ namespace SimpleAccountingAppNew
                 foreach (var exp in expenses)
                 {
                     table.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Padding(5).AlignCenter().Text(index++.ToString()).FontColor("#2C3E50").FontSize(10f));
+                    table.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Padding(5).AlignCenter().Text(exp.ExpenseType ?? "غير محدد").FontColor("#2C3E50").FontSize(10f));
                     table.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Padding(5).AlignLeft().Text(exp.Description ?? "").FontColor("#2C3E50").FontSize(10f));
                     table.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Padding(5).AlignCenter().Text(exp.Category ?? "").FontColor("#2C3E50").FontSize(10f));
                     table.Cell().Element(c => c.Border(1f).BorderColor("#E5E7EB").Padding(5).AlignCenter().Text(exp.Receiver ?? "").FontColor("#2C3E50").FontSize(10f));
@@ -907,9 +913,23 @@ namespace SimpleAccountingAppNew
 
         private void ApplyFilter()
         {
-            if (MonthComboBox.SelectedIndex < 0 || YearComboBox.SelectedIndex < 0) return;
+            _officeExpenses.Clear();
+            var filtered = GetFilteredExpenses();
+            foreach (var item in filtered)
+                _officeExpenses.Add(item);
+            UpdateCurrentTotal();
+            UpdateStatistics();
+        }
+
+        private List<OfficeExpense> GetFilteredExpenses()
+        {
+            if (MonthComboBox.SelectedIndex < 0 || YearComboBox.SelectedIndex < 0) 
+                return new List<OfficeExpense>();
+            
             int monthIndex = MonthComboBox.SelectedIndex;
-            if (!int.TryParse(YearComboBox.SelectedItem as string, out int year)) return;
+            if (!int.TryParse(YearComboBox.SelectedItem as string, out int year)) 
+                return new List<OfficeExpense>();
+            
             DateTime? start = null;
             DateTime? end = null;
             if (monthIndex == 0)
@@ -922,7 +942,6 @@ namespace SimpleAccountingAppNew
                 start = new DateTime(year, monthIndex, 1);
                 end = start.Value.AddMonths(1).AddDays(-1);
             }
-            _officeExpenses.Clear();
 
             var query = _dbContext.OfficeExpenses
                 .Where(o => o.Date >= start && o.Date <= end);
@@ -934,14 +953,9 @@ namespace SimpleAccountingAppNew
                 query = query.Where(o => o.ExpenseType == expenseTypeFilter);
             }
 
-            var filtered = query
+            return query
                 .OrderByDescending(o => o.Date)
                 .ToList();
-
-            foreach (var item in filtered)
-                _officeExpenses.Add(item);
-            UpdateCurrentTotal();
-            UpdateStatistics();
         }
 
         private void Refresh_Click(object sender, RoutedEventArgs e)

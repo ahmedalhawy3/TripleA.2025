@@ -29,6 +29,7 @@ namespace SimpleAccountingAppNew
             LoadCompanyInfo();
             LoadUserStats();
             CheckUserRolePermissions();
+            LoadVersionInfo();
 
             // استعادة حالة Full Screen
             ApplyFullScreenState();
@@ -456,58 +457,39 @@ namespace SimpleAccountingAppNew
             
             try
             {
-                var updateInfo = await updateService.CheckForUpdatesAsync(TimeSpan.FromSeconds(30));
+                var release = await updateService.CheckForUpdatesAsync();
                 
                 checkingWindow.Close();
                 
-                if (updateInfo != null)
+                if (release != null)
                 {
                     var result = MessageBox.Show(
-                        $"يوجد إصدار جديد متاح: {updateInfo.TargetFullRelease.Version}\n\nهل تريد تحديث البرنامج الآن؟",
+                        $"يوجد إصدار جديد متاح: {release.TagName}\n\nهل تريد تحديث البرنامج الآن؟",
                         "تحديث متاح",
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Information);
                     
                     if (result == MessageBoxResult.Yes)
                     {
-                        // تنزيل التحديث
-                        var downloadWindow = new System.Windows.Window
+                        // تنزيل وتثبيت التحديث
+                        var progressWindow = new UpdateProgressWindow
                         {
-                            Title = "تنزيل التحديث",
-                            Width = 400,
-                            Height = 150,
-                            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                            Owner = this,
-                            ResizeMode = System.Windows.ResizeMode.NoResize,
-                            Background = System.Windows.Media.Brushes.White
+                            Owner = this
                         };
+                        progressWindow.SetVersion(release.TagName);
+                        progressWindow.Show();
                         
-                        var downloadGrid = new System.Windows.Controls.Grid();
-                        var downloadText = new System.Windows.Controls.TextBlock
+                        bool success = await updateService.DownloadAndInstallUpdateAsync(release, 
+                            (progress, downloaded, total, status) =>
+                            {
+                                progressWindow.UpdateProgress(progress, downloaded, total, status);
+                            });
+                        
+                        progressWindow.Close();
+                        
+                        if (success)
                         {
-                            Text = "جاري تنزيل التحديث...",
-                            FontSize = 16,
-                            HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
-                            VerticalAlignment = System.Windows.VerticalAlignment.Center
-                        };
-                        downloadGrid.Children.Add(downloadText);
-                        downloadWindow.Content = downloadGrid;
-                        
-                        downloadWindow.Show();
-                        
-                        bool downloaded = await updateService.DownloadUpdateAsync(updateInfo, progress => { });
-                        
-                        downloadWindow.Close();
-                        
-                        if (downloaded)
-                        {
-                            MessageBox.Show(
-                                "تم تنزيل التحديث بنجاح. سيتم إعادة تشغيل البرنامج لتطبيق التحديث.",
-                                "نجاح",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
-                            
-                            updateService.RestartAndApplyUpdate();
+                            System.Windows.Application.Current.Shutdown();
                         }
                         else
                         {
@@ -653,6 +635,37 @@ namespace SimpleAccountingAppNew
         {
             _dateTimeTimer?.Stop();
             base.OnClosed(e);
+        }
+
+        private void LoadVersionInfo()
+        {
+            try
+            {
+                string versionJsonPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "version.json");
+                if (File.Exists(versionJsonPath))
+                {
+                    string jsonContent = File.ReadAllText(versionJsonPath);
+                    var versionInfo = System.Text.Json.JsonSerializer.Deserialize<VersionInfo>(jsonContent);
+                    
+                    if (versionInfo != null)
+                    {
+                        string versionText = $"الإصدار الحالي: {versionInfo.Version} - آخر تحديث: {versionInfo.ReleaseDate}";
+                        VersionTextBlock.Text = versionText;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // في حالة الخطأ، استخدم النص الافتراضي
+                // لا تفعل شيئاً
+            }
+        }
+
+        private class VersionInfo
+        {
+            public string Version { get; set; } = "";
+            public string ReleaseDate { get; set; } = "";
+            public string ReleaseNotes { get; set; } = "";
         }
     }
 }
