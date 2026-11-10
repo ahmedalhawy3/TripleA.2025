@@ -50,7 +50,7 @@ namespace SimpleAccountingAppNew.Services
             {
                 Log("Checking for updates...");
                 var response = await _httpClient.GetAsync(
-                    "https://api.github.com/repos/ahmedalhawy3/TripleA.2025/releases/latest");
+                    "https://api.github.com/repos/ahmedalhawy3/TripleA-Releases/releases/latest");
 
                 if (!response.IsSuccessStatusCode)
                 {
