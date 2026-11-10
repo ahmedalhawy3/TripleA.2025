@@ -43,7 +43,19 @@ namespace SimpleAccountingAppNew
                         CurrentSettings.CompanyName = "اسم المكتب الافتراضي";
                     if (string.IsNullOrEmpty(CurrentSettings.ClientFilesSavePath))
                         CurrentSettings.ClientFilesSavePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimpleAccountingAppClientFiles");
-                    // DatabasePath يتم تعيينه ديناميكياً في EnsureDefaultPathsExist، لذا لا نعدله هنا
+
+                    // ⚠️ التحقق من صحة مسار قاعدة البيانات عند التحميل
+                    if (!string.IsNullOrEmpty(CurrentSettings.DatabasePath))
+                    {
+                        if (!IsDatabasePathValid(CurrentSettings.DatabasePath))
+                        {
+                            // المسار غير صالح - إعادة تعيينه إلى المسار الافتراضي
+                            string localAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                            string appSpecificFolderPath = Path.Combine(localAppDataPath, "TripleA_UserData");
+                            CurrentSettings.DatabasePath = Path.Combine(appSpecificFolderPath, "database.db");
+                            SaveSettings(); // حفظ المسار الصحيح
+                        }
+                    }
                 }
                 catch (JsonException ex)
                 {
@@ -63,15 +75,52 @@ namespace SimpleAccountingAppNew
             }
         }
 
+        // دالة للتحقق من صحة مسار قاعدة البيانات (بدلاً من إظهار رسالة خطأ)
+        private static bool IsDatabasePathValid(string path)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(path))
+                    return false;
+
+                // التحقق من أن المسار ينتهي بـ .db
+                if (!Path.GetExtension(path).Equals(".db", StringComparison.OrdinalIgnoreCase))
+                    return false;
+
+                string? directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(directory))
+                {
+                    // ⚠️ منع المسارات المشتركة على الشبكة والمسارات المحلية
+                    // المسارات التي تبدأ بـ \\ هي مسارات شبكة - خطير جداً
+                    if (directory.StartsWith("\\\\"))
+                        return false;
+
+                    // المسارات التي تحتوي على حرف محلي (مثل F:\) - خطير جداً
+                    // يجب استخدام LocalAppData فقط
+                    string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                    if (!directory.StartsWith(localAppData, StringComparison.OrdinalIgnoreCase))
+                        return false;
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         // دالة جديدة للتأكد من وجود المسارات بعد تحميل الإعدادات
         private static void EnsureDefaultPathsExist()
         {
             // تعيين مسار قاعدة البيانات ديناميكياً بناءً على الإعدادات
             if (string.IsNullOrEmpty(CurrentSettings.DatabasePath) || CurrentSettings.DatabasePath == string.Empty)
             {
-                string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-                string appSpecificFolderPath = Path.Combine(appDataPath, "SimpleAccountingAppNew");
-                CurrentSettings.DatabasePath = Path.Combine(appSpecificFolderPath, "simpleaccounting.db");
+                // ⚠️ استخدام LocalAppData بدلاً من ApplicationData
+                // LocalAppData هو المسار الصحيح لأنه لا يتم مزامنته عبر الشبكة
+                string localAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string appSpecificFolderPath = Path.Combine(localAppDataPath, "TripleA_UserData");
+                CurrentSettings.DatabasePath = Path.Combine(appSpecificFolderPath, "database.db");
             }
 
             // تأكد من وجود مجلد قاعدة البيانات
@@ -164,7 +213,7 @@ namespace SimpleAccountingAppNew
             }
         }
 
-        // دالة للتحقق من صحة مسار قاعدة البيانات
+        // دالة للتحقق من صحة مسار قاعدة البيانات (للاستخدام من UI)
         public static bool ValidateDatabasePath(string path)
         {
             try
@@ -176,10 +225,28 @@ namespace SimpleAccountingAppNew
                 if (!Path.GetExtension(path).Equals(".db", StringComparison.OrdinalIgnoreCase))
                     return false;
 
-                // التحقق من أن المجلد يمكن إنشاؤه أو موجود بالفعل
                 string? directory = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(directory))
                 {
+                    // ⚠️ منع المسارات المشتركة على الشبكة والمسارات المحلية
+                    // المسارات التي تبدأ بـ \\ هي مسارات شبكة - خطير جداً
+                    if (directory.StartsWith("\\\\"))
+                    {
+                        MessageBox.Show("لا يمكن استخدام مسارات الشبكة لقاعدة البيانات.\nقاعدة البيانات يجب أن تكون على القرص المحلي فقط.",
+                            "مسار غير مسموح", MessageBoxButton.OK, MessageBoxImage.Error);
+                        return false;
+                    }
+
+                    // المسارات التي تحتوي على حرف محلي (مثل F:\) - خطير جداً
+                    // يجب استخدام LocalAppData فقط
+                    string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                    if (!directory.StartsWith(localAppData, StringComparison.OrdinalIgnoreCase))
+                    {
+                        MessageBox.Show($"مسار قاعدة البيانات يجب أن يكون داخل LocalAppData فقط.\nالمسار المسموح: {localAppData}\\TripleA_UserData\\",
+                            "مسار غير مسموح", MessageBoxButton.OK, MessageBoxImage.Error);
+                        return false;
+                    }
+
                     // محاولة إنشاء المجلد إذا لم يكن موجوداً
                     if (!Directory.Exists(directory))
                     {

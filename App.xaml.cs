@@ -9,7 +9,6 @@ using SimpleAccountingAppNew.Services;
 using SimpleAccountingAppNew.Settings;
 using Microsoft.Data.Sqlite;
 using System.Threading.Tasks;
-using Velopack;
 
 namespace SimpleAccountingAppNew
 {
@@ -50,12 +49,12 @@ namespace SimpleAccountingAppNew
             try
             {
                 _updateService = new UpdateService();
-                var updateInfo = await _updateService.CheckForUpdatesAsync(TimeSpan.FromSeconds(5));
+                var release = await _updateService.CheckForUpdatesAsync();
 
-                if (updateInfo != null)
+                if (release != null)
                 {
                     // Show update banner (will be implemented in UI)
-                    LogException(new Exception($"Update available: {updateInfo.TargetFullRelease.Version}"), "UpdateCheck");
+                    LogException(new Exception($"Update available: {release.TagName}"), "UpdateCheck");
                 }
             }
             catch (Exception ex)
@@ -171,8 +170,15 @@ namespace SimpleAccountingAppNew
             // Initialize settings
             SettingsManager.LoadSettings();
 
-            // Check for updates in background (non-blocking)
-            _ = CheckForUpdatesAsync();
+            // Check for updates in background (non-blocking) - won't block app if offline
+            try
+            {
+                _ = CheckForUpdatesAsync();
+            }
+            catch
+            {
+                // Silently ignore update check errors - app should work offline
+            }
 
             // Check for import command line argument
             string[] args = Environment.GetCommandLineArgs();
