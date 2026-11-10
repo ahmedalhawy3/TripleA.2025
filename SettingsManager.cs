@@ -49,10 +49,37 @@ namespace SimpleAccountingAppNew
                     {
                         if (!IsDatabasePathValid(CurrentSettings.DatabasePath))
                         {
-                            // المسار غير صالح - إعادة تعيينه إلى المسار الافتراضي
+                            // المسار غير صالح - نسخ البيانات إلى المسار الافتراضي
+                            string oldPath = CurrentSettings.DatabasePath;
                             string localAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
                             string appSpecificFolderPath = Path.Combine(localAppDataPath, "TripleA_UserData");
-                            CurrentSettings.DatabasePath = Path.Combine(appSpecificFolderPath, "database.db");
+                            string newPath = Path.Combine(appSpecificFolderPath, "database.db");
+
+                            // نسخ البيانات إذا كان الملف القديم موجوداً
+                            if (File.Exists(oldPath))
+                            {
+                                try
+                                {
+                                    // التأكد من وجود المجلد الجديد
+                                    if (!Directory.Exists(appSpecificFolderPath))
+                                    {
+                                        Directory.CreateDirectory(appSpecificFolderPath);
+                                    }
+
+                                    // نسخ ملف قاعدة البيانات
+                                    File.Copy(oldPath, newPath, true);
+                                    MessageBox.Show("تم نسخ قاعدة البيانات إلى المسار الجديد تلقائياً.\nالمسار الجديد: " + newPath,
+                                        "نسخ البيانات", MessageBoxButton.OK, MessageBoxImage.Information);
+                                }
+                                catch (Exception ex)
+                                {
+                                    MessageBox.Show($"فشل نسخ قاعدة البيانات: {ex.Message}\nسيتم إنشاء قاعدة بيانات جديدة.",
+                                        "خطأ في النسخ", MessageBoxButton.OK, MessageBoxImage.Warning);
+                                }
+                            }
+
+                            // تحديث المسار في الإعدادات
+                            CurrentSettings.DatabasePath = newPath;
                             SaveSettings(); // حفظ المسار الصحيح
                         }
                     }
