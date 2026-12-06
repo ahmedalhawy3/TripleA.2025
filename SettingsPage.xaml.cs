@@ -289,13 +289,11 @@ namespace SimpleAccountingAppNew
 
         private void HomeButton_Click(object sender, RoutedEventArgs e)
         {
-            var currentWindow = Window.GetWindow(this);
-            if (currentWindow != null)
+            // العودة للصفحة الرئيسية
+            var homePage = Application.Current.Windows.OfType<HomePage>().FirstOrDefault();
+            if (homePage != null)
             {
-                currentWindow.Hide();
-                var homePage = new HomePage();
-                homePage.Show();
-                currentWindow.Close();
+                homePage.ShowDashboard();
             }
         }
 
