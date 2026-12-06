@@ -171,6 +171,9 @@ namespace SimpleAccountingAppNew
 
         public static void ShutdownApplication()
         {
+            if (_shuttingDown) return;
+            _shuttingDown = true;
+
             try
             {
                 LogException(new Exception($"ShutdownApplication called. Windows count: {Current.Windows.Count}"), "ShutdownApplication");
@@ -290,7 +293,6 @@ namespace SimpleAccountingAppNew
                         {
                             if (!_shuttingDown && Current.Windows.Count == 0)
                             {
-                                _shuttingDown = true;
                                 ShutdownApplication();
                             }
                         }), System.Windows.Threading.DispatcherPriority.Background);
