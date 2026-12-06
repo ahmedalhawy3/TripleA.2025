@@ -86,17 +86,9 @@ namespace SimpleAccountingAppNew
         // دالة مساعدة لفتح نافذة مع تطبيق Full Screen
         private void OpenWindowWithFullScreen(Window window)
         {
-            window.Owner = this; // Set owner so it closes when HomePage closes
-            this.Hide();
             ApplyFullScreenToWindow(window);
-
-            // Show HomePage again when child window closes
-            window.Closed += (s, e) =>
-            {
-                this.Show();
-            };
-
             window.Show();
+            this.Close();
         }
 
         private void OnSettingsChanged(object? sender, EventArgs e)
