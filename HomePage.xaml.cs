@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -754,6 +755,11 @@ namespace SimpleAccountingAppNew
                 if (GoogleDriveSyncService.HasPendingDownload)
                 {
                     statusText += " — توجد نسخة أحدث تم تنزيلها: أعد تشغيل البرنامج لتطبيقها.";
+                    RestartButton.Visibility = Visibility.Visible;
+                }
+                else
+                {
+                    RestartButton.Visibility = Visibility.Collapsed;
                 }
 
                 if (state?.LastConflictUtc != null)
@@ -921,16 +927,31 @@ namespace SimpleAccountingAppNew
                 var syncService = new GoogleDriveSyncService();
                 await syncService.DisconnectAsync();
                 CloudSyncStatusText.Text = "تم قطع الاتصال بحساب جوجل.";
+                RestartButton.Visibility = Visibility.Collapsed;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                MessageBox.Show("حدث خطأ أثناء قطع الاتصال. التفاصيل محفوظة في ملف السجل.", "المزامنة السحابية", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"فشل قطع الاتصال: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {
                 CloudSyncButton.IsEnabled = true;
                 CloudDisconnectButton.IsEnabled = true;
-                RefreshCloudSyncStatus();
+            }
+        }
+
+        private void RestartButton_Click(object sender, RoutedEventArgs e)
+        {
+            var confirm = MessageBox.Show(
+                "توجد تحديثات سحابية معلقة تحتاج إعادة تشغيل لتطبيقها.\n\nهل تريد إعادة تشغيل البرنامج الآن؟",
+                "إعادة تشغيل البرنامج",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (confirm == MessageBoxResult.Yes)
+            {
+                Process.Start(Process.GetCurrentProcess().MainModule.FileName);
+                Application.Current.Shutdown();
             }
         }
 

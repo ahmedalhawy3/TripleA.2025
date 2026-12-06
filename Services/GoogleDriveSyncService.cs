@@ -552,6 +552,26 @@ namespace SimpleAccountingAppNew.Services
         {
             progress?.Report("جارٍ رفع قاعدة البيانات إلى جوجل درايف…");
 
+            // فحص التزامن قبل الرفع: إعادة قراءة MD5 للملف السحابي مباشرة
+            if (remoteFile != null)
+            {
+                var checkRequest = service.Files.Get(remoteFile.Id);
+                checkRequest.Fields = "md5Checksum,modifiedTime";
+                var currentRemote = await checkRequest.ExecuteAsync(cancellationToken);
+
+                if (currentRemote != null && currentRemote.Md5Checksum != state.LastSyncedRemoteMd5)
+                {
+                    progress?.Report("تم تغيير الملف السحابي منذ آخر مزامنة - جارٍ إعادة الفحص…");
+
+                    // الملف السحابي تغير - نعيد حالة التعارض
+                    return new CloudSyncResult
+                    {
+                        Status = CloudSyncStatus.Conflict,
+                        Message = "تم تغيير الملف السحابي أثناء المزامنة. حاول مرة أخرى."
+                    };
+                }
+            }
+
             var uploaded = await UploadFileToDriveAsync(service, folderId, remoteFile, SnapshotPath, cancellationToken);
 
             state.RemoteFileId = uploaded.Id;
@@ -1137,6 +1157,35 @@ namespace SimpleAccountingAppNew.Services
                 // نفس المسار الذي يقرأ منه AppDbContext فعلياً (إعدادات SettingsManager)
                 string liveDbPath = ResolveLiveDbPath();
                 LogApply($"live database path: {liveDbPath}");
+
+                // تحقق من أن القاعدة الحية لم تتغير بعد اللقطة (حماية شغل الجلسة)
+                if (File.Exists(liveDbPath) && state!.LastSyncedLocalHash != null)
+                {
+                    string currentLiveHash = ComputeContentFingerprint(liveDbPath);
+                    if (!string.Equals(currentLiveHash, state.LastSyncedLocalHash, StringComparison.Ordinal))
+                    {
+                        LogApply($"WARNING: live database has changed since last sync (current: {currentLiveHash}, last: {state.LastSyncedLocalHash})");
+                        LogApply("User made changes after the snapshot - applying download would lose work");
+                        
+                        // حماية: لا نستبدل القاعدة الحية إذا تغيرت بعد اللقطة
+                        // نحذف الملف المُرحّل ونحفظ النسخة الاحتياطية كمرجع
+                        DeleteStagedFiles();
+                        state.PendingDownload = null;
+                        SaveState(state);
+                        
+                        // نسخة احتياطية من القاعدة الحالية (للأمان)
+                        string backupDir = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            "TripleA_UserData", "Backup");
+                        Directory.CreateDirectory(backupDir);
+                        string backupPath = Path.Combine(backupDir, $"backup_changed_since_snapshot_{DateTime.Now:yyyyMMdd_HHmmss}.db");
+                        CreateSnapshot(liveDbPath, backupPath);
+                        LogApply($"backup saved due to post-snapshot changes: {backupPath}");
+                        
+                        LogApply("download rejected: local database changed since snapshot - user work protected");
+                        return false;
+                    }
+                }
 
                 // نسخة احتياطية من القاعدة الحالية قبل الاستبدال (نفس مجلد/أسلوب نسخ البرنامج)
                 if (File.Exists(liveDbPath))
