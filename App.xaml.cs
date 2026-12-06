@@ -28,6 +28,7 @@ namespace SimpleAccountingAppNew
         // حالة Full Screen المشتركة بين جميع الصفحات
         public static bool IsFullScreen { get; set; } = false;
         private static UpdateService? _updateService;
+        private static bool _shuttingDown = false;
 
         private static void InitializeLogging()
         {
@@ -279,22 +280,21 @@ namespace SimpleAccountingAppNew
 
             base.OnStartup(e);
 
-            // شبكة أمان لـ OnExplicitShutdown: اشترك في Closed لكل نافذة
-            // إذا تم إغلاق جميع النوافذ، نادِ ShutdownApplication
-            this.Startup += (s, e) =>
-            {
-                // مراقبة كل نافذة جديدة
-                if (Application.Current.MainWindow != null)
+            // شبكة أمان لـ OnExplicitShutdown: مراقبة إغلاق جميع النوافذ
+            // يستخدم class handler لمراقبة كل النوافذ، ليس فقط MainWindow
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler((sender, _) =>
                 {
-                    Application.Current.MainWindow.Closed += (s, e) =>
-                    {
-                        if (Application.Current.Windows.Count == 0)
+                    if (sender is Window w)
+                        w.Closed += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
                         {
-                            ShutdownApplication();
-                        }
-                    };
-                }
-            };
+                            if (!_shuttingDown && Current.Windows.Count == 0)
+                            {
+                                _shuttingDown = true;
+                                ShutdownApplication();
+                            }
+                        }), System.Windows.Threading.DispatcherPriority.Background);
+                }));
 
             // Initialize settings
             SettingsManager.LoadSettings();
