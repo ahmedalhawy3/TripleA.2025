@@ -555,6 +555,15 @@ namespace SimpleAccountingAppNew
             LogException(new Exception("OnExit called"), "OnExit");
             System.Diagnostics.Debug.WriteLine("OnExit called");
 
+            // Watchdog: Force kill process after 5 seconds if anything hangs
+            new Thread(() =>
+            {
+                Thread.Sleep(5000);
+                LogException(new Exception("Watchdog triggered - forcing Environment.Exit(0)"), "OnExit");
+                Environment.Exit(0);
+            })
+            { IsBackground = true }.Start();
+
             // Release single-instance mutex
             try
             {
@@ -611,12 +620,18 @@ namespace SimpleAccountingAppNew
                     System.Threading.Thread.Sleep(200);
 
                     // Use BackupService for safer direct backup
-                    var backupService = new BackupService(new AppDbContext());
-                    string backupFile = Path.Combine(settings.BackupPath, $"backup_{DateTime.Now:yyyyMMdd_HHmmss}.db");
+                    // Use Task.Run to avoid deadlock with UI thread
+                    Task.Run(() =>
+                    {
+                        using (var ctx = new AppDbContext())
+                        {
+                            var backupService = new BackupService(ctx);
+                            string backupFile = Path.Combine(settings.BackupPath, $"backup_{DateTime.Now:yyyyMMdd_HHmmss}.db");
+                            backupService.CreateDirectBackupAsync(backupFile).GetAwaiter().GetResult();
+                        }
+                    }).GetAwaiter().GetResult();
 
-                    // Create direct backup (handles locks properly)
-                    backupService.CreateDirectBackupAsync(backupFile).Wait();
-                    LogException(new Exception($"Exit backup completed: {backupFile}"), "OnExit");
+                    LogException(new Exception("Exit backup completed"), "OnExit");
                 }
             }
             catch (Exception ex)

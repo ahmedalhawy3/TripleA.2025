@@ -87,7 +87,7 @@ namespace SimpleAccountingAppNew.Services
                 }
 
                 // Wait a bit to ensure all connections are closed
-                await Task.Delay(100);
+                await Task.Delay(100).ConfigureAwait(false);
 
                 // Copy the database file directly
                 File.Copy(sourcePath, destinationPath, true);
@@ -327,7 +327,7 @@ namespace SimpleAccountingAppNew.Services
                 _context.Dispose();
 
                 // Wait a bit to ensure all connections are closed
-                await Task.Delay(500);
+                await Task.Delay(500).ConfigureAwait(false);
 
                 // Safety backup of the live database before replacing it
                 if (File.Exists(currentDbPath))
@@ -380,7 +380,7 @@ namespace SimpleAccountingAppNew.Services
                 _context.Dispose();
 
                 // Wait a bit to ensure all connections are closed
-                await Task.Delay(500);
+                await Task.Delay(500).ConfigureAwait(false);
 
                 // Ensure target directory exists
                 string? targetDirectory = Path.GetDirectoryName(targetPath);
