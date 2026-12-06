@@ -563,11 +563,11 @@ namespace SimpleAccountingAppNew.Services
                 {
                     progress?.Report("تم تغيير الملف السحابي منذ آخر مزامنة - جارٍ إعادة الفحص…");
 
-                    // الملف السحابي تغير - نعيد حالة التعارض
+                    // الملف السحابي تغير - نرجع Error برسالة واضحة
                     return new CloudSyncResult
                     {
-                        Status = CloudSyncStatus.Conflict,
-                        Message = "تم تغيير الملف السحابي أثناء المزامنة. حاول مرة أخرى."
+                        Status = CloudSyncStatus.Error,
+                        Message = "تم تغيير الملف السحابي أثناء المزامنة. حاول المزامنة مرة أخرى."
                     };
                 }
             }
@@ -1171,6 +1171,8 @@ namespace SimpleAccountingAppNew.Services
                         // نحذف الملف المُرحّل ونحفظ النسخة الاحتياطية كمرجع
                         DeleteStagedFiles();
                         state.PendingDownload = null;
+                        // نجبر المزامنة الجاية تعتبر السحابة "اتغيرت" فتدمج بدل ما ترفع فوقها
+                        state.LastSyncedRemoteMd5 = null;
                         SaveState(state);
                         
                         // نسخة احتياطية من القاعدة الحالية (للأمان)

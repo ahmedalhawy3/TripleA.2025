@@ -279,6 +279,23 @@ namespace SimpleAccountingAppNew
 
             base.OnStartup(e);
 
+            // شبكة أمان لـ OnExplicitShutdown: اشترك في Closed لكل نافذة
+            // إذا تم إغلاق جميع النوافذ، نادِ ShutdownApplication
+            this.Startup += (s, e) =>
+            {
+                // مراقبة كل نافذة جديدة
+                if (Application.Current.MainWindow != null)
+                {
+                    Application.Current.MainWindow.Closed += (s, e) =>
+                    {
+                        if (Application.Current.Windows.Count == 0)
+                        {
+                            ShutdownApplication();
+                        }
+                    };
+                }
+            };
+
             // Initialize settings
             SettingsManager.LoadSettings();
 
