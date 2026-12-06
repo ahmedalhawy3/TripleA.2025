@@ -660,12 +660,12 @@ namespace SimpleAccountingAppNew
 
             base.OnClosing(e);
 
-            // Only shutdown if this is the ONLY window open (no other windows at all)
-            // This prevents shutdown when a child window is open
-            if (Application.Current.Windows.Count == 0)
+            // Only shutdown if this is the last window (or no windows left)
+            // WPF counts the current window during OnClosing, so we check <= 1
+            if (Application.Current.Windows.Count <= 1)
             {
-                System.Diagnostics.Debug.WriteLine("No windows remaining, calling App.ShutdownApplication()");
-                LogShutdownEvent("No windows remaining, calling App.ShutdownApplication()");
+                System.Diagnostics.Debug.WriteLine("Last window closing, calling App.ShutdownApplication()");
+                LogShutdownEvent("Last window closing, calling App.ShutdownApplication()");
                 App.ShutdownApplication();
             }
         }
