@@ -248,7 +248,7 @@ namespace SimpleAccountingAppNew
             // إخفاء المحتوى الأصلي وإظهار Frame
             SettingsTitleTextBlock.Visibility = Visibility.Collapsed;
             SettingsScrollViewer.Visibility = Visibility.Collapsed;
-            SettingsButtonsPanel.Visibility = Visibility.Collapsed;
+            SettingsActionButtonsPanel.Visibility = Visibility.Collapsed;
             SettingsFrame.Visibility = Visibility.Visible;
             SettingsFrame.Navigate(new ManageEngineersPage());
             BackToSettingsButton.Visibility = Visibility.Visible;
@@ -259,7 +259,7 @@ namespace SimpleAccountingAppNew
             // إخفاء المحتوى الأصلي وإظهار Frame
             SettingsTitleTextBlock.Visibility = Visibility.Collapsed;
             SettingsScrollViewer.Visibility = Visibility.Collapsed;
-            SettingsButtonsPanel.Visibility = Visibility.Collapsed;
+            SettingsActionButtonsPanel.Visibility = Visibility.Collapsed;
             SettingsFrame.Visibility = Visibility.Visible;
             SettingsFrame.Navigate(new ManageLicenseCostsPage());
             BackToSettingsButton.Visibility = Visibility.Visible;
@@ -270,7 +270,7 @@ namespace SimpleAccountingAppNew
             // إخفاء المحتوى الأصلي وإظهار Frame
             SettingsTitleTextBlock.Visibility = Visibility.Collapsed;
             SettingsScrollViewer.Visibility = Visibility.Collapsed;
-            SettingsButtonsPanel.Visibility = Visibility.Collapsed;
+            SettingsActionButtonsPanel.Visibility = Visibility.Collapsed;
             SettingsFrame.Visibility = Visibility.Visible;
             SettingsFrame.Navigate(new ManageClientModelsPage());
             BackToSettingsButton.Visibility = Visibility.Visible;
@@ -281,7 +281,7 @@ namespace SimpleAccountingAppNew
             // إظهار المحتوى الأصلي وإخفاء Frame
             SettingsTitleTextBlock.Visibility = Visibility.Visible;
             SettingsScrollViewer.Visibility = Visibility.Visible;
-            SettingsButtonsPanel.Visibility = Visibility.Visible;
+            SettingsActionButtonsPanel.Visibility = Visibility.Visible;
             SettingsFrame.Visibility = Visibility.Collapsed;
             SettingsFrame.Navigate(null);
             BackToSettingsButton.Visibility = Visibility.Collapsed;

@@ -259,7 +259,7 @@ namespace SimpleAccountingAppNew
             {
                 settingsPage.SettingsTitleTextBlock.Visibility = Visibility.Visible;
                 settingsPage.SettingsScrollViewer.Visibility = Visibility.Visible;
-                settingsPage.SettingsButtonsPanel.Visibility = Visibility.Visible;
+                settingsPage.SettingsActionButtonsPanel.Visibility = Visibility.Visible;
                 settingsPage.SettingsFrame.Visibility = Visibility.Collapsed;
                 settingsPage.SettingsFrame.Navigate(null);
                 settingsPage.BackToSettingsButton.Visibility = Visibility.Collapsed;

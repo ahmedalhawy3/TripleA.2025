@@ -27,25 +27,9 @@
         <!-- Navigation Frame for sub-pages -->
         <Frame x:Name="SettingsFrame" Grid.Row="0" Grid.RowSpan="3" NavigationUIVisibility="Hidden" Background="Transparent" Visibility="Collapsed"/>
 
-        <!-- Header with Navigation Buttons -->
+        <!-- Header with Title Only (Navigation is in HomePage) -->
         <Grid Grid.Row="0" Margin="0,0,0,20">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Navigation Buttons on Left -->
-            <StackPanel x:Name="SettingsButtonsPanel" Grid.Column="0" Orientation="Horizontal">
-                <Button Content="الرئيسية"
-                        Style="{StaticResource UnifiedHomeButtonStyle}"
-                        Click="HomeButton_Click"/>
-                <Button Content="الخروج من البرنامج"
-                        Style="{StaticResource UnifiedExitButtonStyle}"
-                        Click="ExitButton_Click"/>
-            </StackPanel>
-
-            <!-- Title in Center -->
-            <TextBlock x:Name="SettingsTitleTextBlock" Grid.Column="1" Text="إعدادات التطبيق"
+            <TextBlock x:Name="SettingsTitleTextBlock" Text="إعدادات التطبيق"
                        FontSize="24" FontWeight="Bold"
                        HorizontalAlignment="Center"
                        Foreground="{StaticResource AccentBrush}"/>
