@@ -196,7 +196,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Backup Section -->
-                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="5">
+                <Border Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource CardStyle}" Margin="5">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <TextBlock Text="النسخ الاحتياطي" FontSize="16" FontWeight="Bold" 
@@ -272,8 +272,8 @@
                     </ScrollViewer>
                 </Border>
 
-                <!-- Cloud Sync Section -->
-                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="5">
+                <!-- Cloud Sync Section: مخفي منذ 1.1.1 — مزامنة تجريبية قديمة (نسخ مجلدات)، حلت محلها مزامنة Google Drive الحقيقية في الصفحة الرئيسية -->
+                <Border Grid.Column="1" Visibility="Collapsed" Style="{StaticResource CardStyle}" Margin="5">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <TextBlock Text="المزامنة السحابية" FontSize="16" FontWeight="Bold" 

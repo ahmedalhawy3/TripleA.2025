@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Linq;
 using System.Media;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -12,6 +14,9 @@ namespace SimpleAccountingAppNew
 {
     public partial class LoginPage : Window
     {
+        // بادئة القيم المشفرة بـ DPAPI في الريجستري (لتمييزها عن القيم القديمة المحفوظة بنص صريح)
+        private const string DpapiPrefix = "DPAPI:";
+
         private bool _isPasswordVisible = false;
 
         public LoginPage()
@@ -131,6 +136,32 @@ namespace SimpleAccountingAppNew
                         {
                             if (PasswordHasher.VerifyPassword(password, user.PasswordHash))
                             {
+                                // إجبار تغيير كلمة المرور الافتراضية للحسابات الجاهزة (admin/accountant/viewer)
+                                if (IsDefaultSeededLogin(username, password))
+                                {
+                                    var changeWindow = new ForceChangePasswordWindow(username);
+                                    changeWindow.Owner = this;
+                                    if (changeWindow.ShowDialog() == true && !string.IsNullOrEmpty(changeWindow.NewPassword))
+                                    {
+                                        user.PasswordHash = PasswordHasher.HashPassword(changeWindow.NewPassword);
+                                        dbContext.SaveChanges();
+                                        password = changeWindow.NewPassword;
+                                    }
+                                    else
+                                    {
+                                        ShowError("يجب تغيير كلمة المرور الافتراضية للمتابعة.");
+                                        PasswordBox.Clear();
+                                        PasswordBox.Focus();
+                                        return;
+                                    }
+                                }
+                                else if (PasswordHasher.NeedsRehash(user.PasswordHash))
+                                {
+                                    // ترقية شفافة للهاشات القديمة (تنسيق قديم أو عدد جولات أقل) بعد دخول ناجح
+                                    user.PasswordHash = PasswordHasher.HashPassword(password);
+                                    dbContext.SaveChanges();
+                                }
+
                                 // Set current user
                                 CurrentUser.LoggedInUser = user;
                                 App.CurrentUsername = username;
@@ -168,18 +199,11 @@ namespace SimpleAccountingAppNew
                         }
                         catch (FormatException)
                         {
-                            MessageBox.Show("كلمة المرور الحالية غير صالحة، يرجى إدخال كلمة مرور جديدة.", "إعادة تعيين كلمة المرور", MessageBoxButton.OK, MessageBoxImage.Warning);
-                            string newPassword = Microsoft.VisualBasic.Interaction.InputBox("أدخل كلمة مرور جديدة:", "إعادة تعيين كلمة المرور");
-                            if (!string.IsNullOrEmpty(newPassword))
-                            {
-                                user.PasswordHash = PasswordHasher.HashPassword(newPassword);
-                                dbContext.SaveChanges();
-                                MessageBox.Show("تم تحديث كلمة المرور بنجاح. حاول تسجيل الدخول مرة أخرى.", "نجاح", MessageBoxButton.OK, MessageBoxImage.Information);
-                            }
-                            else
-                            {
-                                MessageBox.Show("لم يتم إدخال كلمة مرور جديدة. حاول مرة أخرى.", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
-                            }
+                            // fix6 (🔴-4): الهاش التالف يعني دخولاً مرفوضاً فقط — لا يُعرض
+                            // أي إعادة تعيين لكلمة المرور من شاشة الدخول أبداً.
+                            ShowError("اسم المستخدم أو كلمة المرور غير صحيحة.");
+                            PasswordBox.Clear();
+                            PasswordBox.Focus();
                         }
                     }
                     else
@@ -250,7 +274,7 @@ namespace SimpleAccountingAppNew
                 // Save to Registry
                 Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\SimpleAccountingApp\Login");
                 key.SetValue("Username", username);
-                key.SetValue("Password", password);
+                key.SetValue("Password", ProtectPassword(password));
                 key.SetValue("RememberMe", true);
                 key.Close();
             }
@@ -269,13 +293,35 @@ namespace SimpleAccountingAppNew
                 if (key != null)
                 {
                     string username = key.GetValue("Username") as string;
-                    string password = key.GetValue("Password") as string;
+                    string storedPassword = key.GetValue("Password") as string;
                     bool rememberMe = Convert.ToBoolean(key.GetValue("RememberMe", false));
 
                     if (!string.IsNullOrEmpty(username) && rememberMe)
                     {
                         UsernameTextBox.Text = username;
-                        PasswordBox.Password = password;
+
+                        if (!string.IsNullOrEmpty(storedPassword))
+                        {
+                            if (storedPassword.StartsWith(DpapiPrefix, StringComparison.Ordinal))
+                            {
+                                // قيمة مشفرة بـ DPAPI
+                                try
+                                {
+                                    PasswordBox.Password = UnprotectPassword(storedPassword);
+                                }
+                                catch
+                                {
+                                    PasswordBox.Password = string.Empty;
+                                }
+                            }
+                            else
+                            {
+                                // قيمة قديمة محفوظة بنص صريح: تُستخدم مرة واحدة ثم تُعاد كتابتها مشفرة
+                                PasswordBox.Password = storedPassword;
+                                SaveLoginCredentials(username, storedPassword);
+                            }
+                        }
+
                         RememberMeCheckBox.IsChecked = true;
                     }
 
@@ -286,6 +332,39 @@ namespace SimpleAccountingAppNew
             {
                 System.Diagnostics.Debug.WriteLine($"Error loading login credentials: {ex.Message}");
             }
+        }
+
+        // تشفير كلمة المرور بـ DPAPI قبل حفظها في الريجستري (نفس أسلوب تشفير مفتاح Gemini في GeminiAIService)
+        private static string ProtectPassword(string password)
+        {
+            var bytes = Encoding.UTF8.GetBytes(password);
+            var encrypted = ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser);
+            return DpapiPrefix + Convert.ToBase64String(encrypted);
+        }
+
+        // فك تشفير كلمة المرور المحفوظة (يجب أن تبدأ القيمة بـ DpapiPrefix)
+        private static string UnprotectPassword(string storedValue)
+        {
+            var encrypted = Convert.FromBase64String(storedValue.Substring(DpapiPrefix.Length));
+            var decrypted = ProtectedData.Unprotect(encrypted, null, DataProtectionScope.CurrentUser);
+            return Encoding.UTF8.GetString(decrypted);
+        }
+
+        // الحسابات الافتراضية: ما ينشئه DatabaseSeeder بكلمة المرور "123"،
+        // وكلمات المرور الموثقة للحسابات المزروعة بالترحيلات (fix6 🔴-1) —
+        // الدخول بأي منها يفرض تغيير كلمة المرور فوراً.
+        private static bool IsDefaultSeededLogin(string username, string password)
+        {
+            var seededUsernames = new[] { "admin", "accountant", "viewer" };
+            if (!seededUsernames.Contains(username, StringComparer.OrdinalIgnoreCase)) return false;
+            if (password == "123") return true;
+            return username.ToLowerInvariant() switch
+            {
+                "admin" => password == "TRIPLE@2024",
+                "accountant" => password == "ACC@2024",
+                "viewer" => password == "VIEW@2024",
+                _ => false
+            };
         }
     }
 

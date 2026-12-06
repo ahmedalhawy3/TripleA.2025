@@ -1147,6 +1147,243 @@ namespace SimpleAccountingAppNew.Migrations
                     b.ToTable("PurchaseInvoiceItems");
                 });
 
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.BrickMaterial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("DefaultWastePercentage")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Height")
+                        .HasColumnType("REAL");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Length")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("MortarThicknessHorizontal")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("MortarThicknessVertical")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("WallThickness")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("WallType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("WeightPerPiece")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Width")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BrickMaterials");
+                });
+
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.QuantityTakeoff", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BuildingName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DrawingFilePath")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DrawingNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DrawingUnit")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Floor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProjectName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReviewedBy")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RevisionNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TakeoffBy")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("TakeoffDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("TotalBrickCount")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalMortarVolume")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalNetArea")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalWallArea")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("UnitConversionFactor")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QuantityTakeoffs");
+                });
+
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.Wall", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BlockHandle")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Floor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Height")
+                        .HasColumnType("REAL");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LayerName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Length")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("NetArea")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuantityTakeoffId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Thickness")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalBeamArea")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalColumnArea")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalDoorArea")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("TotalWindowArea")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("WallNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WallType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuantityTakeoffId");
+
+                    b.ToTable("Walls");
+                });
+
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.WallDeduction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BlockHandle")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DeductionNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("DeductionPercentage")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("DeductionType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Height")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("LayerName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WallId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Width")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WallId");
+
+                    b.ToTable("WallDeductions");
+                });
+
             modelBuilder.Entity("SimpleAccountingAppNew.Models.SiteManagement.SiteAttachment", b =>
                 {
                     b.Property<int>("Id")
@@ -2060,21 +2297,21 @@ namespace SimpleAccountingAppNew.Migrations
                         new
                         {
                             Id = 1,
-                            PasswordHash = "AQAAAAEAACcQAAAAEOx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==",
+                            PasswordHash = "v2:600000:xuD04OsD5xLZr89CNAp4Uw==:3D8K+RLAODa4u669iY6YOd47vxhGX0AI+PXvQlhh4Vg=",
                             Role = 0,
                             Username = "admin"
                         },
                         new
                         {
                             Id = 2,
-                            PasswordHash = "AQAAAAEAACcQAAAAEPx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==",
+                            PasswordHash = "v2:600000:PSXfGm5bJtbCO0sbAAZm6g==:btIWwdXgAzZnooU3bJp67/Y+9Xk5vpGoqYpdeTzFHA0=",
                             Role = 2,
                             Username = "accountant"
                         },
                         new
                         {
                             Id = 3,
-                            PasswordHash = "AQAAAAEAACcQAAAAEPx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==",
+                            PasswordHash = "v2:600000:6LpI3RntUf1zgLU+92o9mA==:1UVSqjJtlzWJItGUqIUi3RlcOJXh+z7/zGNwk9+c9fE=",
                             Role = 4,
                             Username = "viewer"
                         });
@@ -3500,6 +3737,10 @@ namespace SimpleAccountingAppNew.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ExpenseType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 
@@ -3795,6 +4036,28 @@ namespace SimpleAccountingAppNew.Migrations
                         .IsRequired();
 
                     b.Navigation("PurchaseInvoice");
+                });
+
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.Wall", b =>
+                {
+                    b.HasOne("SimpleAccountingAppNew.Models.Quantity.QuantityTakeoff", "QuantityTakeoff")
+                        .WithMany("Walls")
+                        .HasForeignKey("QuantityTakeoffId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("QuantityTakeoff");
+                });
+
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.WallDeduction", b =>
+                {
+                    b.HasOne("SimpleAccountingAppNew.Models.Quantity.Wall", "Wall")
+                        .WithMany("Deductions")
+                        .HasForeignKey("WallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Wall");
                 });
 
             modelBuilder.Entity("SimpleAccountingAppNew.Models.SiteManagement.SiteAttachment", b =>
@@ -4337,6 +4600,16 @@ namespace SimpleAccountingAppNew.Migrations
             modelBuilder.Entity("SimpleAccountingAppNew.Models.PurchaseInvoice", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.QuantityTakeoff", b =>
+                {
+                    b.Navigation("Walls");
+                });
+
+            modelBuilder.Entity("SimpleAccountingAppNew.Models.Quantity.Wall", b =>
+                {
+                    b.Navigation("Deductions");
                 });
 
             modelBuilder.Entity("SimpleAccountingAppNew.Models.SiteManagement.SiteDailyLog", b =>

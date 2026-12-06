@@ -26,5 +26,8 @@ namespace SimpleAccountingAppNew
         public string PaymentMethod { get; set; } = string.Empty; // طريقة الدفع (مثال: كاش، فيزا، محفظة، عهدة)
 
         public string? Receiver { get; set; } // **الخاصية الجديدة للمستلم**
+
+        [Required]
+        public string ExpenseType { get; set; } = "مكتب"; // نوع المصروف (مكتب، شخصي) - قيمة افتراضية مكتب
     }
 }

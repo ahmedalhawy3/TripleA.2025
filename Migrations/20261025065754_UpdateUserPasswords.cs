@@ -10,14 +10,13 @@ namespace SimpleAccountingAppNew.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // تحديث كلمات المرور لجميع المستخدمين لتكون "123"
-            // القيم المهاششة مسبقاً باستخدام PasswordHasher.HashPassword("123")
+            // fix6 (🔴-1): تحديث كلمات المرور إلى الهاشات الموثقة بصيغة v2
             migrationBuilder.Sql(
-                "UPDATE Users SET PasswordHash = 'AQAAAAEAACcQAAAAEOx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==' WHERE Username = 'admin'");
+                "UPDATE Users SET PasswordHash = 'v2:600000:xuD04OsD5xLZr89CNAp4Uw==:3D8K+RLAODa4u669iY6YOd47vxhGX0AI+PXvQlhh4Vg=' WHERE Username = 'admin'");
             migrationBuilder.Sql(
-                "UPDATE Users SET PasswordHash = 'AQAAAAEAACcQAAAAEOx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==' WHERE Username = 'accountant'");
+                "UPDATE Users SET PasswordHash = 'v2:600000:PSXfGm5bJtbCO0sbAAZm6g==:btIWwdXgAzZnooU3bJp67/Y+9Xk5vpGoqYpdeTzFHA0=' WHERE Username = 'accountant'");
             migrationBuilder.Sql(
-                "UPDATE Users SET PasswordHash = 'AQAAAAEAACcQAAAAEOx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==' WHERE Username = 'viewer'");
+                "UPDATE Users SET PasswordHash = 'v2:600000:6LpI3RntUf1zgLU+92o9mA==:1UVSqjJtlzWJItGUqIUi3RlcOJXh+z7/zGNwk9+c9fE=' WHERE Username = 'viewer'");
         }
 
         /// <inheritdoc />

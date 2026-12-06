@@ -4,6 +4,7 @@ using System.IO;
 using SimpleAccountingAppNew.Models;
 using SimpleAccountingAppNew.Models.Workflow;
 using SimpleAccountingAppNew.Models.SiteManagement;
+using SimpleAccountingAppNew.Models.Quantity;
 using SimpleAccountingAppNew.Services;
 using Microsoft.Data.Sqlite;
 
@@ -76,6 +77,12 @@ namespace SimpleAccountingAppNew
 
         // To-Do List System
         public DbSet<TodoItem> TodoItems { get; set; }
+
+        // Quantity Takeoff System
+        public DbSet<QuantityTakeoff> QuantityTakeoffs { get; set; }
+        public DbSet<BrickMaterial> BrickMaterials { get; set; }
+        public DbSet<Wall> Walls { get; set; }
+        public DbSet<WallDeduction> WallDeductions { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -160,11 +167,11 @@ namespace SimpleAccountingAppNew
             // استخدام قيم ثابتة مهاششة مسبقاً بـ PBKDF2-SHA256
             // كلمات المرور الافتراضية: admin=TRIPLE@2024, accountant=ACC@2024, viewer=VIEW@2024
             // يُنصح بتغييرها بعد أول تسجيل دخول
-            // تم توليد هذه القيم مسبقاً باستخدام PasswordHasher
+            // تم توليد هذه القيم مسبقاً باستخدام PasswordHasher بصيغة v2 (600,000 جولة) — fix6 (🔴-1)
             modelBuilder.Entity<User>().HasData(
-                new User { Id = 1, Username = "admin", PasswordHash = "AQAAAAEAACcQAAAAEOx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==", Role = UserRole.Admin },
-                new User { Id = 2, Username = "accountant", PasswordHash = "AQAAAAEAACcQAAAAEPx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==", Role = UserRole.Accountant },
-                new User { Id = 3, Username = "viewer", PasswordHash = "AQAAAAEAACcQAAAAEPx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==", Role = UserRole.Viewer }
+                new User { Id = 1, Username = "admin", PasswordHash = "v2:600000:xuD04OsD5xLZr89CNAp4Uw==:3D8K+RLAODa4u669iY6YOd47vxhGX0AI+PXvQlhh4Vg=", Role = UserRole.Admin },
+                new User { Id = 2, Username = "accountant", PasswordHash = "v2:600000:PSXfGm5bJtbCO0sbAAZm6g==:btIWwdXgAzZnooU3bJp67/Y+9Xk5vpGoqYpdeTzFHA0=", Role = UserRole.Accountant },
+                new User { Id = 3, Username = "viewer", PasswordHash = "v2:600000:6LpI3RntUf1zgLU+92o9mA==:1UVSqjJtlzWJItGUqIUi3RlcOJXh+z7/zGNwk9+c9fE=", Role = UserRole.Viewer }
             );
 
             modelBuilder.Entity<AccountingNoteTemplate>().HasData(
@@ -676,51 +683,6 @@ namespace SimpleAccountingAppNew
                 new WorkflowTemplateStep { Id = 52, StageId = 23, Name = "جدولة التركيب", SortOrder = 1, IsRequired = true, Weight = 1.0m },
                 new WorkflowTemplateStep { Id = 53, StageId = 23, Name = "تركيب العداد", SortOrder = 2, IsRequired = true, Weight = 1.0m }
             );
-        }
-
-        // method للتحقق من المستخدمين
-        public void CheckUsers()
-        {
-            Console.WriteLine("=== التحقق من المستخدمين في قاعدة البيانات ===");
-
-            var users = Users.ToList();
-
-            Console.WriteLine($"عدد المستخدمين: {users.Count}");
-            Console.WriteLine();
-
-            foreach (var user in users)
-            {
-                Console.WriteLine($"ID: {user.Id}");
-                Console.WriteLine($"Username: {user.Username}");
-                Console.WriteLine($"PasswordHash: {user.PasswordHash}");
-                Console.WriteLine($"Role: {user.Role}");
-                Console.WriteLine();
-
-                // اختبار كلمات المرور الشائعة
-                var testPasswords = new[] { "admin", "123", "password", "user", "test" };
-
-                Console.WriteLine("اختبار كلمات المرور:");
-                foreach (var password in testPasswords)
-                {
-                    try
-                    {
-                        bool isValid = PasswordHasher.VerifyPassword(password, user.PasswordHash);
-                        Console.WriteLine($"  {password}: {(isValid ? "✅ صحيح" : "❌ خطأ")}");
-
-                        if (isValid)
-                        {
-                            Console.WriteLine($"  🎯 كلمة المرور الصحيحة لـ {user.Username} هي: {password}");
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"  {password}: ❌ خطأ في التحقق ({ex.Message})");
-                    }
-                }
-                Console.WriteLine(new string('-', 50));
-            }
-
-            Console.WriteLine("=== انتهى التحقق ===");
         }
 
         /// <summary>

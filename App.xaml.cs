@@ -8,6 +8,7 @@ using SimpleAccountingAppNew.Models;
 using SimpleAccountingAppNew.Services;
 using SimpleAccountingAppNew.Settings;
 using Microsoft.Data.Sqlite;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SimpleAccountingAppNew
@@ -18,8 +19,10 @@ namespace SimpleAccountingAppNew
     public partial class App : Application
     {
         private static NotificationSchedulerService? _notificationScheduler;
+        private static System.Threading.Timer? _dailyBackupTimer;
         public static int UnreadNotificationCount { get; set; } = 0;
         private static string? _logFilePath;
+        private static Mutex? _singleInstanceMutex;
         public static string? CurrentUsername { get; set; }
 
         // حالة Full Screen المشتركة بين جميع الصفحات
@@ -60,6 +63,51 @@ namespace SimpleAccountingAppNew
             catch (Exception ex)
             {
                 LogException(ex, "UpdateCheck");
+            }
+        }
+
+        private static async Task RunDailyBackupAsync()
+        {
+            try
+            {
+                // يحترم إعداد "النسخ الاحتياطي التلقائي" الحالي (مفعّل افتراضياً)
+                AppSettings settings = AppSettings.LoadSettings();
+                if (!settings.AutoBackup)
+                {
+                    return;
+                }
+
+                using (var context = new AppDbContext())
+                {
+                    var backupService = new BackupService(context);
+                    await backupService.EnsureDailyBackupAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                LogException(ex, "DailyBackup");
+            }
+        }
+
+        private static async Task RunStartupCloudSyncAsync()
+        {
+            try
+            {
+                // مزامنة سحابية تلقائية محافظة عند بدء التشغيل:
+                // تعمل فقط إذا كان هناك اتصال محفوظ مسبقاً (لا تفتح متصفحاً أبداً دون طلب المستخدم)،
+                // الرفع من لقطة آمنة، والتنزيل يُرحَّل فقط ولا يُطبق إلا عند إعادة التشغيل التالية.
+                var syncService = new GoogleDriveSyncService();
+                if (!syncService.IsConnected)
+                {
+                    return;
+                }
+
+                var result = await syncService.SyncAsync(null, CancellationToken.None);
+                LogException(new Exception($"Auto cloud sync result: {result.Status} - {result.Message}"), "CloudSyncAuto");
+            }
+            catch (Exception ex)
+            {
+                LogException(ex, "CloudSyncAuto");
             }
         }
 
@@ -124,15 +172,22 @@ namespace SimpleAccountingAppNew
         {
             try
             {
+                LogException(new Exception($"ShutdownApplication called. Windows count: {Current.Windows.Count}"), "ShutdownApplication");
+                System.Diagnostics.Debug.WriteLine($"ShutdownApplication called. Windows count: {Current.Windows.Count}");
+
                 // Close all open windows first
                 foreach (Window window in Current.Windows.OfType<Window>().ToList())
                 {
+                    LogException(new Exception($"Closing window: {window.Title} ({window.GetType().Name})"), "ShutdownApplication");
+                    System.Diagnostics.Debug.WriteLine($"Closing window: {window.Title} ({window.GetType().Name})");
                     window.Close();
                 }
 
                 // Force shutdown after a short delay to ensure all windows close
                 System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() =>
                 {
+                    LogException(new Exception("Calling Current.Shutdown()"), "ShutdownApplication");
+                    System.Diagnostics.Debug.WriteLine("Calling Current.Shutdown()");
                     Current.Shutdown();
                 }, System.Windows.Threading.DispatcherPriority.Background);
             }
@@ -145,8 +200,65 @@ namespace SimpleAccountingAppNew
             }
         }
 
+        public static void StopBackgroundServices()
+        {
+            try
+            {
+                LogException(new Exception("StopBackgroundServices called"), "StopBackgroundServices");
+                System.Diagnostics.Debug.WriteLine("StopBackgroundServices called");
+
+                // Stop daily backup timer
+                LogException(new Exception($"Disposing daily backup timer (is null: {_dailyBackupTimer == null})"), "StopBackgroundServices");
+                _dailyBackupTimer?.Dispose();
+                _dailyBackupTimer = null;
+                LogException(new Exception("Daily backup timer disposed"), "StopBackgroundServices");
+
+                // Stop and dispose notification scheduler
+                LogException(new Exception($"Stopping notification scheduler (is null: {_notificationScheduler == null})"), "StopBackgroundServices");
+                _notificationScheduler?.Stop();
+                _notificationScheduler?.Dispose();
+                _notificationScheduler = null;
+                LogException(new Exception("Notification scheduler stopped and disposed"), "StopBackgroundServices");
+
+                // Dispose shared DbContext
+                LogException(new Exception("Disposing shared DbContext"), "StopBackgroundServices");
+                DbContextManager.DisposeSharedContext();
+                LogException(new Exception("Shared DbContext disposed"), "StopBackgroundServices");
+
+                System.Diagnostics.Debug.WriteLine("Background services stopped");
+                LogException(new Exception("Background services stopped successfully"), "StopBackgroundServices");
+            }
+            catch (Exception ex)
+            {
+                LogException(ex, "StopBackgroundServices");
+                System.Diagnostics.Debug.WriteLine($"Error stopping background services: {ex.Message}");
+            }
+        }
+
         protected override async void OnStartup(StartupEventArgs e)
         {
+            // منع تشغيل نسختين معاً: نسخة ثانية خفية بقيت تعمل في الخلفية (2026-11-30)
+            // كانت تمسك ملف القاعدة وتكتب فوق حالة المزامنة فتفسد تطبيق التنزيلات السحابية
+            try
+            {
+                _singleInstanceMutex = new Mutex(true, "TripleA_SingleInstance", out bool createdNewInstance);
+                if (!createdNewInstance)
+                {
+                    MessageBox.Show("البرنامج يعمل بالفعل. أغلق النسخة المفتوحة أولاً قبل تشغيل نسخة جديدة.",
+                        "TRIPLE.A", MessageBoxButton.OK, MessageBoxImage.Information);
+                    Shutdown();
+                    return;
+                }
+            }
+            catch (AbandonedMutexException)
+            {
+                // نسخة سابقة أُغلقت قسراً وتركت القفل — نعتبر أنفسنا النسخة الأولى ونكمل
+            }
+            catch
+            {
+                // أي فشل في القفل لا يجب أن يمنع تشغيل البرنامج
+            }
+
             // Initialize logging and exception handlers first
             InitializeLogging();
             this.SetupExceptionHandlers();
@@ -190,6 +302,20 @@ namespace SimpleAccountingAppNew
                 DatabaseImporter.ImportFromBackup(backupPath);
                 Shutdown();
                 return;
+            }
+
+            // تطبيق أي تنزيل سحابي مُرحَّل (pending-download) قبل فتح قاعدة البيانات
+            // أو إنشاء أي DbContext — الاستبدال أثناء التشغيل غير آمن مع اتصالات مفتوحة
+            try
+            {
+                if (GoogleDriveSyncService.ApplyPendingDownloadAtStartup())
+                {
+                    LogException(new Exception("Applied staged cloud download (pending-download) to the local database."), "CloudSyncPendingDownload");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogException(ex, "CloudSyncPendingDownload");
             }
 
             // Initialize database
@@ -353,9 +479,11 @@ namespace SimpleAccountingAppNew
                     // Start notification scheduler
                     try
                     {
+                        LogException(new Exception("Starting notification scheduler"), "StartNotificationScheduler");
                         _notificationScheduler = new NotificationSchedulerService();
                         _notificationScheduler.Start();
                         System.Diagnostics.Debug.WriteLine("Notification scheduler started successfully");
+                        LogException(new Exception("Notification scheduler started successfully"), "StartNotificationScheduler");
                     }
                     catch (Exception ex)
                     {
@@ -387,6 +515,24 @@ namespace SimpleAccountingAppNew
                 MessageBox.Show($"حدث خطأ أثناء تهيئة قاعدة البيانات: {ex.Message}\n\nتم تسجيل الخطأ في سجل الأحداث.", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
+            // النسخ الاحتياطي اليومي التلقائي: مرة عند بدء التشغيل إذا لم تُنشأ نسخة اليوم،
+            // ثم مؤقّت كل 24 ساعة طالما البرنامج يعمل
+            try
+            {
+                LogException(new Exception("Starting daily backup timer"), "DailyBackupTimer");
+                _ = RunDailyBackupAsync();
+                _dailyBackupTimer = new System.Threading.Timer(
+                    async _ => await RunDailyBackupAsync(),
+                    null,
+                    TimeSpan.FromHours(24),
+                    TimeSpan.FromHours(24));
+                LogException(new Exception("Daily backup timer started"), "DailyBackupTimer");
+            }
+            catch (Exception ex)
+            {
+                LogException(ex, "DailyBackupTimer");
+            }
+
             // Open login window (this prevents the app from exiting immediately)
             try
             {
@@ -399,15 +545,51 @@ namespace SimpleAccountingAppNew
                 MessageBox.Show($"خطأ في فتح نافذة تسجيل الدخول: {ex.Message}\n\nتم تسجيل الخطأ في سجل الأحداث.", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown(1);
             }
+
+            // مزامنة سحابية تلقائية في الخلفية بعد اكتمال بدء التشغيل (لا تعطّل الواجهة أبداً)
+            _ = RunStartupCloudSyncAsync();
         }
 
         protected override void OnExit(ExitEventArgs e)
         {
+            LogException(new Exception("OnExit called"), "OnExit");
+            System.Diagnostics.Debug.WriteLine("OnExit called");
+
+            // Release single-instance mutex
+            try
+            {
+                LogException(new Exception($"Releasing single-instance mutex (is null: {_singleInstanceMutex == null})"), "OnExit");
+                _singleInstanceMutex?.ReleaseMutex();
+                _singleInstanceMutex?.Dispose();
+                _singleInstanceMutex = null;
+                LogException(new Exception("Single-instance mutex released and disposed"), "OnExit");
+            }
+            catch (Exception ex)
+            {
+                LogException(ex, "ReleaseMutex");
+                System.Diagnostics.Debug.WriteLine($"Error releasing mutex: {ex.Message}");
+            }
+
+            // Stop daily backup timer
+            try
+            {
+                LogException(new Exception($"Disposing daily backup timer (is null: {_dailyBackupTimer == null})"), "OnExit");
+                _dailyBackupTimer?.Dispose();
+                _dailyBackupTimer = null;
+                LogException(new Exception("Daily backup timer disposed"), "OnExit");
+            }
+            catch (Exception ex)
+            {
+                LogException(ex, "StopDailyBackupTimer");
+            }
+
             // Stop notification scheduler
             try
             {
+                LogException(new Exception($"Stopping notification scheduler (is null: {_notificationScheduler == null})"), "OnExit");
                 _notificationScheduler?.Stop();
                 System.Diagnostics.Debug.WriteLine("Notification scheduler stopped");
+                LogException(new Exception("Notification scheduler stopped"), "OnExit");
             }
             catch (Exception ex)
             {
@@ -421,6 +603,7 @@ namespace SimpleAccountingAppNew
                 AppSettings settings = AppSettings.LoadSettings();
                 if (settings.AutoBackup)
                 {
+                    LogException(new Exception("Starting exit backup"), "OnExit");
                     // Dispose all DbContexts to release database locks
                     DbContextManager.DisposeSharedContext();
 
@@ -433,6 +616,7 @@ namespace SimpleAccountingAppNew
 
                     // Create direct backup (handles locks properly)
                     backupService.CreateDirectBackupAsync(backupFile).Wait();
+                    LogException(new Exception($"Exit backup completed: {backupFile}"), "OnExit");
                 }
             }
             catch (Exception ex)
@@ -441,8 +625,15 @@ namespace SimpleAccountingAppNew
                 // Log error but don't prevent exit
                 Console.WriteLine($"Error during exit backup: {ex.Message}");
             }
-            
+
+            LogException(new Exception("Calling base.OnExit(e)"), "OnExit");
             base.OnExit(e);
+            LogException(new Exception("base.OnExit(e) completed"), "OnExit");
+
+            // Force exit as last resort to kill any hanging threads
+            LogException(new Exception("Calling Environment.Exit(0) as last resort"), "OnExit");
+            System.Diagnostics.Debug.WriteLine("Calling Environment.Exit(0) as last resort");
+            Environment.Exit(0);
         }
     }
 }

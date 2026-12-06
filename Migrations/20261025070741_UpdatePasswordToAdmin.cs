@@ -10,9 +10,9 @@ namespace SimpleAccountingAppNew.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // تحديث كلمة المرور لتكون admin (مثل اسم المستخدم)
+            // fix6 (🔴-1): تحديث كلمة المرور للهاش الموثق بصيغة v2
             migrationBuilder.Sql(
-                "UPDATE Users SET Username = 'admin', PasswordHash = 'DzZJdzqzEh/VUTBsWiPw/zCllCRX8HXIaLNPUOhkyU2Y/gV+wHp1d93euzLzaVa7' WHERE Id = 1");
+                "UPDATE Users SET Username = 'admin', PasswordHash = 'v2:600000:xuD04OsD5xLZr89CNAp4Uw==:3D8K+RLAODa4u669iY6YOd47vxhGX0AI+PXvQlhh4Vg=' WHERE Id = 1");
         }
 
         /// <inheritdoc />

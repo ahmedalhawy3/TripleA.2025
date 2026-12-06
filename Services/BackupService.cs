@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.IO.Compression;
 using Microsoft.EntityFrameworkCore;
@@ -172,6 +172,93 @@ namespace SimpleAccountingAppNew.Services
             }
         }
 
+        /// <summary>
+        /// ضمان وجود نسخة احتياطية يومية كاملة من قاعدة البيانات لليوم الحالي.
+        /// تُنشأ نسخة واحدة فقط كل يوم باسم DailyBackup_yyyyMMdd.db داخل مجلد النسخ الاحتياطية،
+        /// ويُحتفظ بأحدث 14 نسخة يومية فقط عند التدوير.
+        /// النسخ اليدوية (Backup_*.abk و backup_*.db) أسماؤها مختلفة ولا تُمس أبداً.
+        /// تُستخدم واجهة SQLite Backup API لضمان سلامة النسخة مع وضع WAL
+        /// (نفس أسلوب نسخ ما قبل الترحيل في App.xaml.cs).
+        /// </summary>
+        public async Task<bool> EnsureDailyBackupAsync()
+        {
+            try
+            {
+                string dailyFileName = $"DailyBackup_{DateTime.Now:yyyyMMdd}.db";
+                string dailyFilePath = Path.Combine(_backupPath, dailyFileName);
+
+                // توجد نسخة احتياطية لليوم بالفعل — لا حاجة لإعادة إنشائها
+                if (File.Exists(dailyFilePath))
+                {
+                    return true;
+                }
+
+                // Get database path from settings
+                string sourcePath = AppSettings.GetDatabasePath();
+
+                // Check if source file exists
+                if (!File.Exists(sourcePath))
+                {
+                    Console.WriteLine($"Database file not found: {sourcePath}");
+                    return false;
+                }
+
+                // إنشاء النسخة باستخدام SQLite Backup API (آمن مع WAL وقفل القاعدة)
+                await Task.Run(() =>
+                {
+                    using (var sourceConnection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={sourcePath}"))
+                    using (var backupConnection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={dailyFilePath}"))
+                    {
+                        sourceConnection.Open();
+                        backupConnection.Open();
+
+                        sourceConnection.BackupDatabase(backupConnection);
+                    }
+                });
+
+                // تدوير النسخ اليومية القديمة
+                CleanupOldDailyBackups();
+
+                Console.WriteLine($"Daily backup created: {dailyFilePath}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // Log error
+                Console.WriteLine($"Daily backup failed: {ex.Message}");
+                return false;
+            }
+        }
+
+        private void CleanupOldDailyBackups()
+        {
+            try
+            {
+                // تدوير النسخ اليومية فقط — أي ملف لا يطابق النمط DailyBackup_*.db لا يُحذف
+                var dailyFiles = Directory.GetFiles(_backupPath, "DailyBackup_*.db")
+                    .Select(f => new FileInfo(f))
+                    .OrderByDescending(f => f.CreationTime)
+                    .ToList();
+
+                // Keep only the most recent 14 daily backups
+                for (int i = 14; i < dailyFiles.Count; i++)
+                {
+                    try
+                    {
+                        dailyFiles[i].Delete();
+                    }
+                    catch
+                    {
+                        // Ignore deletion errors
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore cleanup errors
+            }
+        }
+
         public async Task<bool> RestoreBackupAsync(string backupFilePath)
         {
             try
@@ -221,6 +308,12 @@ namespace SimpleAccountingAppNew.Services
         {
             try
             {
+                // fix6 (🔴-3): تحقق من سلامة ملف النسخة قبل لمس القاعدة الحية.
+                if (!GoogleDriveSyncService.ValidateDatabaseFile(dbFilePath, out string validationError))
+                {
+                    throw new Exception("ملف النسخة غير سليم، ولم يتم استبدال أي شيء: " + validationError);
+                }
+
                 // Get the current database path from settings
                 string currentDbPath = SettingsManager.CurrentSettings?.DatabasePath ?? string.Empty;
 
@@ -229,11 +322,23 @@ namespace SimpleAccountingAppNew.Services
                     throw new Exception("مسار قاعدة البيانات الحالي غير محدد في الإعدادات");
                 }
 
-                // Dispose the context to close all connections
+                // Dispose all contexts (including the shared one) to close all connections
+                DbContextManager.DisposeSharedContext();
                 _context.Dispose();
 
                 // Wait a bit to ensure all connections are closed
                 await Task.Delay(500);
+
+                // Safety backup of the live database before replacing it
+                if (File.Exists(currentDbPath))
+                {
+                    string safetyBackupPath = currentDbPath + ".pre-restore-" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".bak";
+                    File.Copy(currentDbPath, safetyBackupPath, false);
+                }
+
+                // Delete stale WAL/SHM sidecars so old frames can never resurrect
+                // over the restored file (the exact failure of the sync-apply saga).
+                DeleteWalSidecars(currentDbPath);
 
                 // Copy the restored database file to the current location
                 File.Copy(dbFilePath, currentDbPath, true);
@@ -248,11 +353,30 @@ namespace SimpleAccountingAppNew.Services
             }
         }
 
+        private static void DeleteWalSidecars(string dbPath)
+        {
+            foreach (string suffix in new[] { "-wal", "-shm" })
+            {
+                string sidecar = dbPath + suffix;
+                if (File.Exists(sidecar))
+                {
+                    File.Delete(sidecar);
+                }
+            }
+        }
+
         public async Task<bool> RestoreFromDbFileToCustomPathAsync(string dbFilePath, string targetPath)
         {
             try
             {
-                // Dispose the context to close all connections
+                // fix6 (🔴-3): تحقق من سلامة ملف النسخة قبل الكتابة على الهدف.
+                if (!GoogleDriveSyncService.ValidateDatabaseFile(dbFilePath, out string validationError))
+                {
+                    throw new Exception("ملف النسخة غير سليم، ولم يتم استبدال أي شيء: " + validationError);
+                }
+
+                // Dispose all contexts (including the shared one) to close all connections
+                DbContextManager.DisposeSharedContext();
                 _context.Dispose();
 
                 // Wait a bit to ensure all connections are closed
@@ -264,6 +388,9 @@ namespace SimpleAccountingAppNew.Services
                 {
                     Directory.CreateDirectory(targetDirectory);
                 }
+
+                // Delete stale WAL/SHM sidecars of the target before replacing it
+                DeleteWalSidecars(targetPath);
 
                 // Copy the restored database file to the target location
                 File.Copy(dbFilePath, targetPath, true);

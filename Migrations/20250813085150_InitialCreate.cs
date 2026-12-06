@@ -431,9 +431,9 @@ namespace SimpleAccountingAppNew.Migrations
                 columns: new[] { "Id", "EmployeeId", "PasswordHash", "Role", "Username" },
                 values: new object[,]
                 {
-                    { 1, null, "AQAAAAEAACcQAAAAEPx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==", 0, "admin" },
-                    { 2, null, "AQAAAAEAACcQAAAAEPx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==", 2, "accountant" },
-                    { 3, null, "AQAAAAEAACcQAAAAEPx6U/0+wUqWf8nJgV1Y1H+yB/x0p7zJ5jB1jL0jD7lJ0lT5jU8b5Q+lD1dY5jH1lA==", 4, "viewer" }
+                    { 1, null, "v2:600000:xuD04OsD5xLZr89CNAp4Uw==:3D8K+RLAODa4u669iY6YOd47vxhGX0AI+PXvQlhh4Vg=", 0, "admin" },
+                    { 2, null, "v2:600000:PSXfGm5bJtbCO0sbAAZm6g==:btIWwdXgAzZnooU3bJp67/Y+9Xk5vpGoqYpdeTzFHA0=", 2, "accountant" },
+                    { 3, null, "v2:600000:6LpI3RntUf1zgLU+92o9mA==:1UVSqjJtlzWJItGUqIUi3RlcOJXh+z7/zGNwk9+c9fE=", 4, "viewer" }
                 });
 
             migrationBuilder.InsertData(

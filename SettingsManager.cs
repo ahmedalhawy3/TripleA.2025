@@ -44,44 +44,13 @@ namespace SimpleAccountingAppNew
                     if (string.IsNullOrEmpty(CurrentSettings.ClientFilesSavePath))
                         CurrentSettings.ClientFilesSavePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimpleAccountingAppClientFiles");
 
-                    // ⚠️ التحقق من صحة مسار قاعدة البيانات عند التحميل
-                    if (!string.IsNullOrEmpty(CurrentSettings.DatabasePath))
+                    // fix6 (🔴-2): لا يُنسخ أي ملف قاعدة ولا يُعاد كتابة المسار تلقائياً.
+                    // المسار المخزن يُستخدم كما هو حتى لو كان خارج LocalAppData؛
+                    // أي نقل يجب أن يتم بقرار صريح من المستخدم.
+                    if (!string.IsNullOrEmpty(CurrentSettings.DatabasePath) && !IsDatabasePathValid(CurrentSettings.DatabasePath))
                     {
-                        if (!IsDatabasePathValid(CurrentSettings.DatabasePath))
-                        {
-                            // المسار غير صالح - نسخ البيانات إلى المسار الافتراضي
-                            string oldPath = CurrentSettings.DatabasePath;
-                            string localAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                            string appSpecificFolderPath = Path.Combine(localAppDataPath, "TripleA_UserData");
-                            string newPath = Path.Combine(appSpecificFolderPath, "database.db");
-
-                            // نسخ البيانات إذا كان الملف القديم موجوداً
-                            if (File.Exists(oldPath))
-                            {
-                                try
-                                {
-                                    // التأكد من وجود المجلد الجديد
-                                    if (!Directory.Exists(appSpecificFolderPath))
-                                    {
-                                        Directory.CreateDirectory(appSpecificFolderPath);
-                                    }
-
-                                    // نسخ ملف قاعدة البيانات
-                                    File.Copy(oldPath, newPath, true);
-                                    MessageBox.Show("تم نسخ قاعدة البيانات إلى المسار الجديد تلقائياً.\nالمسار الجديد: " + newPath,
-                                        "نسخ البيانات", MessageBoxButton.OK, MessageBoxImage.Information);
-                                }
-                                catch (Exception ex)
-                                {
-                                    MessageBox.Show($"فشل نسخ قاعدة البيانات: {ex.Message}\nسيتم إنشاء قاعدة بيانات جديدة.",
-                                        "خطأ في النسخ", MessageBoxButton.OK, MessageBoxImage.Warning);
-                                }
-                            }
-
-                            // تحديث المسار في الإعدادات
-                            CurrentSettings.DatabasePath = newPath;
-                            SaveSettings(); // حفظ المسار الصحيح
-                        }
+                        MessageBox.Show("مسار قاعدة البيانات المخزن غير معتاد وسيُستخدم كما هو دون نقله:\n" + CurrentSettings.DatabasePath,
+                            "مسار قاعدة بيانات مخصص", MessageBoxButton.OK, MessageBoxImage.Information);
                     }
                 }
                 catch (JsonException ex)
@@ -122,10 +91,9 @@ namespace SimpleAccountingAppNew
                     if (directory.StartsWith("\\\\"))
                         return false;
 
-                    // المسارات التي تحتوي على حرف محلي (مثل F:\) - خطير جداً
-                    // يجب استخدام LocalAppData فقط
-                    string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    if (!directory.StartsWith(localAppData, StringComparison.OrdinalIgnoreCase))
+                    // fix6 (🔴-2): المسارات المحلية المطلقة مسموحة (انظر LoadSettings)؛
+                    // يُرفض فقط مسار الشبكة UNC أعلاه، والمسار النسبي غير المطلق.
+                    if (!Path.IsPathRooted(path))
                         return false;
                 }
 
@@ -264,15 +232,8 @@ namespace SimpleAccountingAppNew
                         return false;
                     }
 
-                    // المسارات التي تحتوي على حرف محلي (مثل F:\) - خطير جداً
-                    // يجب استخدام LocalAppData فقط
-                    string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    if (!directory.StartsWith(localAppData, StringComparison.OrdinalIgnoreCase))
-                    {
-                        MessageBox.Show($"مسار قاعدة البيانات يجب أن يكون داخل LocalAppData فقط.\nالمسار المسموح: {localAppData}\\TripleA_UserData\\",
-                            "مسار غير مسموح", MessageBoxButton.OK, MessageBoxImage.Error);
-                        return false;
-                    }
+                    // fix6 (🔴-2): المسارات المحلية المطلقة (ومنها الأقراص الأخرى
+                    // والمجلدات المخصصة) مسموحة؛ يُرفض فقط مسار الشبكة UNC أعلاه.
 
                     // محاولة إنشاء المجلد إذا لم يكن موجوداً
                     if (!Directory.Exists(directory))

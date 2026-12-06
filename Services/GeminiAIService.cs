@@ -21,10 +21,13 @@ namespace SimpleAccountingAppNew.Services
     public class GeminiAIService
     {
         private const string BaseUrl = "https://generativelanguage.googleapis.com/v1beta/";
-        private const string ProjectFolder = @"E:\014\edit\SimpleAccountingAppNew";
         private const int MaxRows = 100;
 
         private static readonly string[] ExcludedTables = { "Users", "UserAccounts", "Logins", "Passwords" };
+
+        // جداول حساسة ممنوع الوصول إليها في مسارَي القراءة والكتابة معاً
+        // (دمج قائمة الجداول المستبعدة من المخطط مع قائمة الحظر التي كانت داخل IsSafeSelect)
+        private static readonly string[] SensitiveTables = { "Users", "UserAccounts", "Logins", "Passwords", "Licenses", "Settings", "SystemLog" };
         private const string BusinessNotes =
             "نظام محاسبة لمكتب هندسي في مصر: عملاء، موردون، عقود، موظفون، خزينة، مشاريع، فواتير ومدفوعات. " +
             "إدارة المعاملات والمشاريع الهندسية وإدارة رخص البناء والتصاريح. " +
@@ -112,7 +115,6 @@ namespace SimpleAccountingAppNew.Services
                 var oldKeyPaths = new[]
                 {
                     Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "gemini.key"),
-                    Path.Combine(ProjectFolder, "gemini.key"),
                     Path.Combine(AppFolder, "gemini.key")
                 };
 
@@ -316,7 +318,7 @@ namespace SimpleAccountingAppNew.Services
         public async Task<(string answer, DataTable? table, string? sql, string? extractedJson)> AskAsync(string question, List<string>? imagePaths = null)
         {
             if (!_hasKey)
-                return ("لم يتم العثور على مفتاح Gemini. ضعه في ملف gemini.key داخل:\n" + ProjectFolder, null, null, null);
+                return ("لم يتم العثور على مفتاح Gemini. أضف المفتاح من نافذة إعدادات الذكاء الاصطناعي (AI) داخل البرنامج.", null, null, null);
 
             // التحقق من الـ Cache المحلي المحسن
             if (imagePaths == null || imagePaths.Count == 0)
@@ -893,8 +895,7 @@ IMPORTANT RULES:
             }
 
             // منع الاستعلام من جداول حساسة فعلياً
-            var sensitiveTables = new[] { "Users", "Passwords", "Licenses", "Settings", "SystemLog" };
-            foreach (var table in sensitiveTables)
+            foreach (var table in SensitiveTables)
             {
                 if (Regex.IsMatch(sql, $@"\b{table}\b", RegexOptions.IgnoreCase))
                 {
@@ -1266,6 +1267,24 @@ IMPORTANT RULES:
             if (sql.Contains(";"))
             {
                 reason = "يُسمح بعملية واحدة فقط.";
+                return false;
+            }
+
+            // منع التعديل على جداول حساسة (نفس قائمة الحظر المستخدمة في مسار القراءة IsSafeSelect)
+            foreach (var table in SensitiveTables)
+            {
+                if (Regex.IsMatch(sql, $@"\b{table}\b", RegexOptions.IgnoreCase))
+                {
+                    reason = $"غير مسموح بالتعديل على جدول '{table}'.";
+                    return false;
+                }
+            }
+
+            // إلزام وجود شرط WHERE في UPDATE و DELETE لمنع تعديل أو حذف جميع الصفوف
+            if (Regex.IsMatch(sql, @"^\s*(UPDATE|DELETE)\b", RegexOptions.IgnoreCase) &&
+                !Regex.IsMatch(sql, @"\bWHERE\b", RegexOptions.IgnoreCase))
+            {
+                reason = "عمليات UPDATE و DELETE تتطلب وجود شرط WHERE.";
                 return false;
             }
 
