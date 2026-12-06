@@ -27,22 +27,9 @@
         <!-- Navigation Frame for sub-pages -->
         <Frame x:Name="SettingsFrame" Grid.Row="0" Grid.RowSpan="3" NavigationUIVisibility="Hidden" Background="Transparent" Visibility="Collapsed"/>
 
-        <!-- Header with Title and Home Button -->
+        <!-- Header with Title Only -->
         <Grid Grid.Row="0" Margin="0,0,0,20">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Home Button -->
-            <Button x:Name="HomeButton" Grid.Column="0"
-                    Content="الرئيسية"
-                    Style="{StaticResource UnifiedHomeButtonStyle}"
-                    Click="HomeButton_Click"
-                    Margin="0,0,20,0"/>
-
-            <!-- Title -->
-            <TextBlock x:Name="SettingsTitleTextBlock" Grid.Column="1" Text="إعدادات التطبيق"
+            <TextBlock x:Name="SettingsTitleTextBlock" Text="إعدادات التطبيق"
                        FontSize="24" FontWeight="Bold"
                        HorizontalAlignment="Center"
                        Foreground="{StaticResource AccentBrush}"/>
@@ -50,6 +37,14 @@
 
         <ScrollViewer x:Name="SettingsScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="0,0,0,20">
+                <!-- Home Button -->
+                <Button x:Name="HomeButton"
+                        Content="الرئيسية"
+                        Style="{StaticResource UnifiedHomeButtonStyle}"
+                        Click="HomeButton_Click"
+                        HorizontalAlignment="Left"
+                        Margin="0,0,0,20"/>
+
                 <Border Style="{StaticResource BorderStyle}" Margin="0,0,0,20">
                     <StackPanel>
                         <TextBlock Text="بيانات الشركة/المكتب" FontWeight="Bold" FontSize="18" Margin="0,0,0,15" Foreground="{StaticResource DarkTextColor}"/>
