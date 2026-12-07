@@ -16,6 +16,7 @@ namespace SimpleAccountingAppNew.Tests
         private readonly string _localPath;
         private readonly string _remotePath;
         private readonly string _mergedPath;
+        private readonly string _merged1Path;
 
         public ThreeWayMergeTests()
         {
@@ -26,6 +27,7 @@ namespace SimpleAccountingAppNew.Tests
             _localPath = Path.Combine(_testDir, "local.db");
             _remotePath = Path.Combine(_testDir, "remote.db");
             _mergedPath = Path.Combine(_testDir, "merged.db");
+            _merged1Path = Path.Combine(_testDir, "merged1.db");
         }
 
         public void Dispose()
@@ -516,9 +518,9 @@ namespace SimpleAccountingAppNew.Tests
                 remoteCtx.SaveChanges();
             }
 
-            // Act: دمج ثلاثي مرتين
+            // Act: دمج ثلاثي مرتين إلى ملفات مختلفة
             var mergeService = new ThreeWayMergeService();
-            var result1 = mergeService.Merge(_ancestorPath, _localPath, _remotePath, _mergedPath);
+            var result1 = mergeService.Merge(_ancestorPath, _localPath, _remotePath, _merged1Path);
             var result2 = mergeService.Merge(_ancestorPath, _localPath, _remotePath, _mergedPath);
 
             // Assert: التحقق من نفس النتائج
@@ -529,7 +531,7 @@ namespace SimpleAccountingAppNew.Tests
 
             // التحقق من نفس محتوى الجداول
             using (var mergedCtx1 = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlite($"Data Source={_mergedPath}").Options))
+                .UseSqlite($"Data Source={_merged1Path}").Options))
             {
                 var clients1 = mergedCtx1.Clients.OrderBy(c => c.ClientCode).ToList();
                 using (var mergedCtx2 = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
