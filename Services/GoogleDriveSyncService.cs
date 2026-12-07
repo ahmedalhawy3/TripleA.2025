@@ -24,6 +24,17 @@ using DriveFile = Google.Apis.Drive.v3.Data.File;
 namespace SimpleAccountingAppNew.Services
 {
     /// <summary>
+    /// معلومات قاعدة البيانات السحابية للاستخدام في أول تشغيل.
+    /// </summary>
+    public class CloudDatabaseInfo
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string? Md5Checksum { get; set; }
+        public DateTime? ModifiedTime { get; set; }
+    }
+
+    /// <summary>
     /// نتيجة عملية المزامنة السحابية.
     /// </summary>
     public enum CloudSyncStatus
@@ -293,6 +304,78 @@ namespace SimpleAccountingAppNew.Services
 
         /// <summary>قراءة حالة المزامنة المحفوظة (بدون أي اتصال بالشبكة).</summary>
         public static CloudSyncState? GetSavedState() => LoadState();
+
+        // ---------------------------------------------------------------
+        // دوال لشاشة أول التشغيل (FirstRunSetupWindow)
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// البحث عن قاعدة البيانات على Drive للتنزيل في أول تشغيل.
+        /// </summary>
+        public async Task<CloudDatabaseInfo?> FindCloudDatabaseAsync(CancellationToken cancellationToken = default)
+        {
+            var service = await GetDriveServiceAsync(cancellationToken);
+            var state = LoadState() ?? new CloudSyncState();
+            string folderId = await EnsureRemoteFolderAsync(service, state, cancellationToken);
+            var remoteFile = await FindRemoteDatabaseAsync(service, state, folderId, cancellationToken);
+
+            if (remoteFile == null)
+            {
+                return null;
+            }
+
+            return new CloudDatabaseInfo
+            {
+                Id = remoteFile.Id,
+                Name = remoteFile.Name,
+                Md5Checksum = remoteFile.Md5Checksum,
+                ModifiedTime = remoteFile.ModifiedTime
+            };
+        }
+
+        /// <summary>
+        /// تنزيل قاعدة البيانات من Drive إلى مسار محدد.
+        /// </summary>
+        public async Task DownloadDatabaseAsync(string fileId, string destinationPath, CancellationToken cancellationToken = default)
+        {
+            var service = await GetDriveServiceAsync(cancellationToken);
+            await DownloadFileAsync(service, fileId, destinationPath, cancellationToken);
+        }
+
+        /// <summary>
+        /// التحقق من سلامة قاعدة البيانات (يستخدم ValidateDatabaseFile الموجودة).
+        /// </summary>
+        public async Task<bool> VerifyDatabaseIntegrityAsync(string filePath, CancellationToken cancellationToken = default)
+        {
+            return await Task.Run(() => ValidateDatabaseFile(filePath, out _), cancellationToken);
+        }
+
+        /// <summary>
+        /// إنشاء حالة المزامنة الأولية بعد تنزيل قاعدة من السحابة.
+        /// </summary>
+        public async Task InitializeCloudSyncStateAsync(string remoteFileId, CancellationToken cancellationToken = default)
+        {
+            var service = await GetDriveServiceAsync(cancellationToken);
+            var state = LoadState() ?? new CloudSyncState();
+
+            state.RemoteFileId = remoteFileId;
+            state.LastSyncUtc = DateTime.UtcNow;
+            state.LastDirection = "Download";
+
+            // حساب بصمة القاعدة المحلية
+            string livePath = GetLiveDatabasePath();
+            CreateSnapshot(livePath, SnapshotPath);
+            string liveFingerprint = ComputeContentFingerprint(SnapshotPath);
+            TryDeleteFile(SnapshotPath);
+
+            state.LastSyncedLocalHash = liveFingerprint;
+
+            // إنشاء نسخة الأصل
+            CreateSnapshot(livePath, AncestorPath);
+            state.AncestorFingerprint = liveFingerprint;
+
+            SaveState(state);
+        }
 
         // ---------------------------------------------------------------
         // الاتصال / قطع الاتصال

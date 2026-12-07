@@ -124,10 +124,13 @@ namespace SimpleAccountingAppNew
         private async System.Threading.Tasks.Task AdoptCloudDatabaseAsync(CancellationToken cancellationToken)
         {
             // الاتصال بـ Google Drive
-            bool connected = await _syncService.ConnectAsync(cancellationToken);
-            if (!connected)
+            try
             {
-                throw new Exception("فشل الاتصال بـ Google Drive. تأكد من توفر اتصال الإنترنت.");
+                await _syncService.ConnectAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("فشل الاتصال بـ Google Drive. تأكد من توفر اتصال الإنترنت.", ex);
             }
 
             // البحث عن قاعدة البيانات على Drive

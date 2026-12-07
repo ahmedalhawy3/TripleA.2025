@@ -24,55 +24,10 @@ namespace SimpleAccountingAppNew.Services
                 // لا يقبلها المدقق (انظر RepairIdentitySeededUsers).
                 RepairIdentitySeededUsers(context);
 
-                // Seed clients
-                if (!context.Clients.Any())
-                {
-                    var clients = new[]
-                    {
-                        new Client 
-                        { 
-                            OwnerName = "Ahmed Mohamed", 
-                            IDCardNumber = "12345678901234", 
-                            Address = "123 Street, Cairo", 
-                            CityAndGovernorate = "Cairo",
-                            PhoneNumber = "01234567890"
-                        },
-                        new Client 
-                        { 
-                            OwnerName = "Sara Ali", 
-                            IDCardNumber = "98765432109876", 
-                            Address = "456 Avenue, Giza", 
-                            CityAndGovernorate = "Giza",
-                            PhoneNumber = "01123456789"
-                        }
-                    };
-                    context.Clients.AddRange(clients);
-                    Console.WriteLine("Default clients created successfully");
-                }
-
-                // Seed engineers
-                if (!context.Engineers.Any())
-                {
-                    var engineers = new[]
-                    {
-                        new Engineer 
-                        { 
-                            Name = "Engineer Karim Hassan", 
-                            EngineeringRegistry = "12345", 
-                            PhoneNumber = "01098765432",
-                            Address = "123 Engineering Street, Cairo"
-                        },
-                        new Engineer 
-                        { 
-                            Name = "Engineer Mona Ibrahim", 
-                            EngineeringRegistry = "67890", 
-                            PhoneNumber = "01234567891",
-                            Address = "456 Architecture Avenue, Giza"
-                        }
-                    };
-                    context.Engineers.AddRange(engineers);
-                    Console.WriteLine("Default engineers created successfully");
-                }
+                // تم إزالة زرع العملاء والمهندسين الوهميين لأنهم:
+                // - يعودون بعد مسح الجداول
+                // - يتسربون إلى السحابة بالمزامنة
+                // - يجب إزالتهم فقط، لا إضافتهم
 
                 context.SaveChanges();
             }
@@ -83,6 +38,9 @@ namespace SimpleAccountingAppNew.Services
         }
         // fix6 (🔴-1): الهاشات الموثقة للحسابات المزروعة بالترحيلات.
         // تُستخدم عند إصلاح قواعد بيانات قديمة بها هاشات Identity.
+        public static readonly string DefaultAccountantHash = "v2:600000:PSXfGm5bJtbCO0sbAAZm6g==:btIWwdXgAzZnooU3bJp67/Y+9Xk5vpGoqYpdeTzFHA0=";
+        public static readonly string DefaultViewerHash = "v2:600000:6LpI3RntUf1zgLU+92o9mA==:1UVSqjJtlzWJItGUqIUi3RlcOJXh+z7/zGNwk9+c9fE=";
+
         private static readonly (string Username, string PasswordHash)[] IdentitySeedDefaults =
         {
             ("admin", "v2:600000:xuD04OsD5xLZr89CNAp4Uw==:3D8K+RLAODa4u669iY6YOd47vxhGX0AI+PXvQlhh4Vg="),

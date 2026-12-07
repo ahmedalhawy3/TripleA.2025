@@ -506,6 +506,59 @@ namespace SimpleAccountingAppNew
                     // Create default users if needed
                     DatabaseSeeder.SeedDefaultUsers(dbContext);
 
+                    // تطبيق بيانات المدير من أول تشغيل (إن وجدت)
+                    string tempSettingsPath = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                        "TripleA_UserData",
+                        "firstrun_temp.json");
+
+                    if (File.Exists(tempSettingsPath))
+                    {
+                        try
+                        {
+                            var settingsJson = File.ReadAllText(tempSettingsPath);
+                            var settings = System.Text.Json.JsonSerializer.Deserialize<dynamic>(settingsJson);
+
+                            if (settings != null && settings.GetProperty("Mode").GetString() == "NewDatabase")
+                            {
+                                string username = settings.GetProperty("Username").GetString();
+                                string password = settings.GetProperty("Password").GetString();
+
+                                // تحديث كلمة مرور المدير باستخدام PasswordHasher
+                                var adminUser = dbContext.Users.FirstOrDefault(u => u.Username == "admin");
+                                if (adminUser != null)
+                                {
+                                    // استخدام PasswordHasher من SimpleAccountingAppNew (مشابه لـ Identity)
+                                    adminUser.PasswordHash = PasswordHasher.HashPassword(password);
+                                    dbContext.SaveChanges();
+                                }
+
+                                // حذف حسابي accountant وviewer المزروعين (فقط في هذا المسار)
+                                var accountantUser = dbContext.Users.FirstOrDefault(u => u.Username == "ACC@2024");
+                                var viewerUser = dbContext.Users.FirstOrDefault(u => u.Username == "VIEW@2024");
+
+                                if (accountantUser != null && accountantUser.PasswordHash == DatabaseSeeder.DefaultAccountantHash)
+                                {
+                                    dbContext.Users.Remove(accountantUser);
+                                }
+
+                                if (viewerUser != null && viewerUser.PasswordHash == DatabaseSeeder.DefaultViewerHash)
+                                {
+                                    dbContext.Users.Remove(viewerUser);
+                                }
+
+                                dbContext.SaveChanges();
+                            }
+
+                            // حذف ملف الإعدادات المؤقت
+                            File.Delete(tempSettingsPath);
+                        }
+                        catch (Exception ex)
+                        {
+                            LogException(ex, "ApplyFirstRunSettings");
+                        }
+                    }
+
                     // Recalculate all workflows progress with weighted calculation (only once)
                     var progressService = new WorkflowProgressService(dbContext);
                     try
