@@ -76,8 +76,9 @@ namespace SimpleAccountingAppNew.Services
                     Directory.CreateDirectory(destDir);
                 }
 
-                // Get database path from settings
-                string sourcePath = AppSettings.GetDatabasePath();
+                // Get database path from SettingsManager (unified system)
+                var settings = SimpleAccountingAppNew.Settings.SettingsManager.LoadSettings();
+                string sourcePath = settings.DatabasePath;
 
                 // Check if source file exists
                 if (!File.Exists(sourcePath))
@@ -193,8 +194,9 @@ namespace SimpleAccountingAppNew.Services
                     return true;
                 }
 
-                // Get database path from settings
-                string sourcePath = AppSettings.GetDatabasePath();
+                // Get database path from SettingsManager (unified system)
+                var settings = SimpleAccountingAppNew.Settings.SettingsManager.LoadSettings();
+                string sourcePath = settings.DatabasePath;
 
                 // Check if source file exists
                 if (!File.Exists(sourcePath))

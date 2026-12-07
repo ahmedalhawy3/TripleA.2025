@@ -360,8 +360,9 @@ namespace SimpleAccountingAppNew
             // Initialize database
             try
             {
-                // Use the same database path as settings
-                string dbPath = AppSettings.GetDatabasePath();
+                // Use SettingsManager for database path (unified system)
+                var settings = SimpleAccountingAppNew.Settings.SettingsManager.LoadSettings();
+                string dbPath = settings.DatabasePath;
                 string? dbDirectory = Path.GetDirectoryName(dbPath);
                 if (dbDirectory != null)
                     Directory.CreateDirectory(dbDirectory);
@@ -517,12 +518,12 @@ namespace SimpleAccountingAppNew
                         try
                         {
                             var settingsJson = File.ReadAllText(tempSettingsPath);
-                            var settings = System.Text.Json.JsonSerializer.Deserialize<dynamic>(settingsJson);
+                            var firstrunSettings = System.Text.Json.JsonSerializer.Deserialize<dynamic>(settingsJson);
 
-                            if (settings != null && settings.GetProperty("Mode").GetString() == "NewDatabase")
+                            if (firstrunSettings != null && firstrunSettings.GetProperty("Mode").GetString() == "NewDatabase")
                             {
-                                string username = settings.GetProperty("Username").GetString();
-                                string password = settings.GetProperty("Password").GetString();
+                                string username = firstrunSettings.GetProperty("Username").GetString();
+                                string password = firstrunSettings.GetProperty("Password").GetString();
 
                                 // تحديث كلمة مرور المدير باستخدام PasswordHasher
                                 var adminUser = dbContext.Users.FirstOrDefault(u => u.Username == "admin");

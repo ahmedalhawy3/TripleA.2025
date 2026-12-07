@@ -11,7 +11,7 @@ namespace SimpleAccountingAppNew.Settings
         
         public class AppSettings
         {
-            public string DatabasePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SimpleAccountingApp", "database.db");
+            public string DatabasePath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TripleA_UserData", "database.db");
             public string ContractsPath { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "SimpleAccountingApp", "Contracts");
             public string CompanyName { get; set; } = "شركة الهندسة المتقدمة";
             public string CompanyLogo { get; set; } = "";

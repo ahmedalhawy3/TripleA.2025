@@ -252,26 +252,12 @@ namespace SimpleAccountingAppNew.Services
 
         /// <summary>
         /// مسار القاعدة الحية من مصدر الحقيقة نفسه الذي يستخدمه AppDbContext لفتح القاعدة:
-        /// إعدادات SettingsManager المحمّلة (appsettings.json) أولاً، ثم المسار الاحتياطي.
-        /// (قبل fix5 كانت المزامنة تستخدم AppSettings.GetDatabasePath مباشرة بينما
-        /// AppDbContext يفضّل إعدادات SettingsManager — مساران قد يفترقان.)
+        /// يستخدم SettingsManager فقط (نظام موحد - لا احتياطي).
         /// </summary>
         private static string ResolveLiveDbPath()
         {
-            try
-            {
-                string? settingsPath = SimpleAccountingAppNew.SettingsManager.CurrentSettings?.DatabasePath;
-                if (!string.IsNullOrWhiteSpace(settingsPath))
-                {
-                    return settingsPath;
-                }
-            }
-            catch
-            {
-                // أي فشل في قراءة الإعدادات لا يجب أن يوقف المزامنة — نرجع للاحتياطي
-            }
-
-            return AppSettings.GetDatabasePath();
+            var settings = SimpleAccountingAppNew.Settings.SettingsManager.LoadSettings();
+            return settings.DatabasePath;
         }
 
         /// <summary>بصمة MD5 لملف (نفس بصمة Drive للملفات المرفوعة) — تُستخدم عند استرداد ملف مُرحّل يتيم.</summary>

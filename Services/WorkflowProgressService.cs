@@ -168,7 +168,8 @@ namespace SimpleAccountingAppNew.Services
         public async Task RecalculateAllWorkflowsProgressAsyncOnceAsync()
         {
             // Check if recalculation was already done
-            var dbPath = AppSettings.GetDatabasePath();
+            var settings = SimpleAccountingAppNew.Settings.SettingsManager.LoadSettings();
+            var dbPath = settings.DatabasePath;
             var dbDirectory = System.IO.Path.GetDirectoryName(dbPath);
             var flagFile = System.IO.Path.Combine(dbDirectory ?? "", ".progress_recalculated");
 

@@ -128,14 +128,8 @@ namespace SimpleAccountingAppNew
 
         private static string GetDatabasePath()
         {
-            // أولاً: التحقق مما إذا كانت إعدادات الـ SettingsManager المحملة حالياً تحتوي على مسار مخصص جديد
-            if (SettingsManager.CurrentSettings != null && !string.IsNullOrEmpty(SettingsManager.CurrentSettings.DatabasePath))
-            {
-                return SettingsManager.CurrentSettings.DatabasePath;
-            }
-
-            // ثانياً: الرجوع للمسار الافتراضي من AppSettings في حال عدم توفر إعدادات حية
-            return AppSettings.GetDatabasePath();
+            // استخدام DataMigration للتأكد من ترحيل البيانات من المسارات القديمة
+            return DataMigration.GetDatabasePath();
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
