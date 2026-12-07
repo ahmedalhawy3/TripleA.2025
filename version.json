@@ -1,5 +1,5 @@
 {
-  "Version": "1.2.2",
+  "Version": "1.2.05",
   "ReleaseDate": "2026-12-07",
-  "ReleaseNotes": "إضافة حقول المزامنة (UpdatedAtUtc, SyncId) - تحسين المزامنة السحابية - توحيد التواريخ التقنية UTC"
+  "ReleaseNotes": "توحيد نظام المسارات - استخدام SettingsManager فقط - ترحيل تلقائي من المسارات القديمة"
 }
