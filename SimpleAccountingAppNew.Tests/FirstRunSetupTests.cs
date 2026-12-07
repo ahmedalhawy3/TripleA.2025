@@ -8,6 +8,24 @@ using Xunit;
 
 namespace SimpleAccountingAppNew.Tests
 {
+    public class MacroCheckTests
+    {
+        [Fact]
+        public void ClientTemplate_ShouldCheckForMacros()
+        {
+            // Arrange
+            string templatePath = Path.Combine(AppContext.BaseDirectory, "Templates", "client_template.xlsm");
+
+            // Act
+            string macroInfo = MacroCheckHelper.GetMacroInfo(templatePath);
+            bool hasMacros = MacroCheckHelper.HasMacros(templatePath);
+
+            // Assert
+            Assert.NotNull(macroInfo);
+            Assert.True(hasMacros, $"النتيجة: {macroInfo}"); // فشل الاختبار إذا لم يكن هناك ماكرو
+        }
+    }
+
     public class FirstRunSetupTests : IDisposable
     {
         private readonly string _testDir;
