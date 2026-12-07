@@ -58,5 +58,10 @@ namespace SimpleAccountingAppNew.Models
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public DateTime LastModifiedDate { get; set; } = DateTime.Now;
+
+        // حقول المزامنة (فنية فقط - لا تؤثر على التواريخ التجارية)
+        public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+
+        public string SyncId { get; set; } = Guid.NewGuid().ToString();
     }
 }

@@ -29,5 +29,10 @@ namespace SimpleAccountingAppNew
 
         [Required]
         public string ExpenseType { get; set; } = "مكتب"; // نوع المصروف (مكتب، شخصي) - قيمة افتراضية مكتب
+
+        // حقول المزامنة (فنية فقط - لا تؤثر على التواريخ التجارية)
+        public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+
+        public string SyncId { get; set; } = Guid.NewGuid().ToString();
     }
 }

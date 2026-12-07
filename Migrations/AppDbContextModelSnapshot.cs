@@ -141,6 +141,13 @@ namespace SimpleAccountingAppNew.Migrations
                     b.Property<int?>("RoofRooms")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("UrbanEmail")
                         .HasColumnType("TEXT");
 
@@ -454,6 +461,13 @@ namespace SimpleAccountingAppNew.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("Employees");
@@ -595,6 +609,10 @@ namespace SimpleAccountingAppNew.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("TaxCardNumber")
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
@@ -603,6 +621,9 @@ namespace SimpleAccountingAppNew.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("TotalFees")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("TEXT");
 
                     b.HasKey("ID");
@@ -1085,8 +1106,15 @@ namespace SimpleAccountingAppNew.Migrations
                     b.Property<int>("SupplierOrContractorId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18, 2)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("ID");
 
@@ -2114,9 +2142,16 @@ namespace SimpleAccountingAppNew.Migrations
                     b.Property<int>("SupplierOrContractorId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("TransactionNumber")
                         .IsRequired()
                         .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("TEXT");
 
                     b.HasKey("ID");
@@ -2245,11 +2280,18 @@ namespace SimpleAccountingAppNew.Migrations
                     b.Property<int?>("RelatedAccountId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ToAccount")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -3751,6 +3793,13 @@ namespace SimpleAccountingAppNew.Migrations
                     b.Property<string>("Receiver")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("ID");
 
                     b.ToTable("OfficeExpenses");
@@ -3854,12 +3903,19 @@ namespace SimpleAccountingAppNew.Migrations
                     b.Property<int?>("PurchaseInvoiceId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SyncId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ToAccount")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("ID");
 

@@ -52,5 +52,10 @@ namespace SimpleAccountingAppNew
 
         // حالة الأرشفة: true إذا كانت معملة مؤرشفة
         public bool IsArchived { get; set; } = false;
+
+        // حقول المزامنة (فنية فقط - لا تؤثر على التواريخ التجارية)
+        public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+
+        public string SyncId { get; set; } = Guid.NewGuid().ToString();
     }
 }

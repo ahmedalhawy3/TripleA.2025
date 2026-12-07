@@ -80,5 +80,10 @@ namespace SimpleAccountingAppNew.Models
 
         [NotMapped]
         public decimal BalanceAfterTransaction { get; set; }
+
+        // حقول المزامنة (فنية فقط - لا تؤثر على التواريخ التجارية)
+        public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+
+        public string SyncId { get; set; } = Guid.NewGuid().ToString();
     }
 }

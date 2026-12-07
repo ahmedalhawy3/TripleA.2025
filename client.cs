@@ -105,5 +105,10 @@ namespace SimpleAccountingAppNew
             if (hasWaterTank) totalFloors += 1;
             return null;
         }
+
+        // حقول المزامنة (فنية فقط - لا تؤثر على التواريخ التجارية)
+        public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
+
+        public string SyncId { get; set; } = Guid.NewGuid().ToString();
     }
 }
