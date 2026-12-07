@@ -88,19 +88,35 @@
 ## المرحلة الثالثة: الإصلاحات المصغرة (معلقة ⏳)
 
 ### 6. شاشة أول تشغيل (الأولوية القصوى)
-- **الحالة:** ⏳ معلقة
+- **الحالة:** 🔄 قيد التنفيذ
 - **الوصف:** شاشة إعداد أول تشغيل بدل الحسابات الافتراضية
 - **النطاق المعدّل (حسب تحليل كلاود):**
   - الخياران: "إنشاء قاعدة جديدة" أو "الاتصال بالسحابة وتنزيل القاعدة الموجودة"
-  - شرط الظهور: **لا يوجد مستخدمين في القاعدة** (مش مجرد وجود الحسابات الافتراضية)
+  - شرط الظهور: **ملف القاعدة الحية غير موجود قبل Migrate** (التثبيت الجديد فقط)
   - أهمية: جهاز جديد بيعمل أول تشغيل ينتج هوية قاعدة مختلفة، فحارس القاعدة الغريبة هيمنع المزامنة
-- **الملفات:**
-  - `FirstRunSetupWindow.xaml` (أنشئت سابقاً لكن بها أخطاء - تحتاج تعديل)
-  - `FirstRunSetupWindow.xaml.cs` (تحتاج تعديل)
-  - `App.xaml.cs` (لإضافة التحقق من أول تشغيل)
+- **الملفات المعدلة:**
+  - `FirstRunSetupWindow.xaml` (تم إنشاؤها)
+  - `FirstRunSetupWindow.xaml.cs` (تم إنشاؤها)
+  - `App.xaml.cs` (أضيف كشف التثبيت الجديد وتطبيق بيانات المدير)
+  - `Services/GoogleDriveSyncService.cs` (أضيف دوال أول تشغيل)
+  - `Services/DatabaseSeeder.cs` (حذف العملاء والمهندسين الوهميين)
+- **التغييرات المنفذة:**
+  - إضافة FirstRunSetupWindow.xaml و .cs
+  - كشف التثبيت الجديد: `!File.Exists(GoogleDriveSyncService.GetLiveDatabasePath())`
+  - إضافة CloudDatabaseInfo class
+  - إضافة FindCloudDatabaseAsync, DownloadDatabaseAsync, VerifyDatabaseIntegrityAsync, InitializeCloudSyncStateAsync
+  - تطبيق بيانات المدير من firstrun_temp.json في OnStartup
+  - حذف العملاء والمهندسين الوهميين من DatabaseSeeder
+  - إضافة DefaultAccountantHash و DefaultViewerHash عامة
+- **الملفات المتبقية:**
+  - اختبارات xUnit لشاشة أول التشغيل
+  - اختبار يدوي على قاعدة جديدة وعلى قاعدة موجودة
+- **الـ Commits:**
+  - `410e1e3` - Add FirstRunSetupWindow and detect new install in OnStartup
+  - `8f54147` - Add GoogleDriveSyncService methods and apply first-run admin credentials
 - **الملاحظات:**
-  - يجب اختبار على قاعدة جديدة وعلى قاعدة موجودة
-  - يجب ربطها بالمزامنة بشكل صحيح
+  - التثبيتات الحالية تعمل بشكل طبيعي (لا شاشة)
+  - البناء نجح: 0 أخطاء، 448 تحذير
 
 ### 7. المكتبات المتداخلة
 - **الحالة:** ⏳ معلقة
