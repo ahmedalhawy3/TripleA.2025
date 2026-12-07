@@ -108,12 +108,21 @@
   - تطبيق بيانات المدير من firstrun_temp.json في OnStartup
   - حذف العملاء والمهندسين الوهميين من DatabaseSeeder
   - إضافة DefaultAccountantHash و DefaultViewerHash عامة
+- **الاختبارات المضافة:**
+  - FirstRunSetupTests.cs (6 اختبارات)
+  - IsNewInstall_ShouldReturnTrue_WhenDatabaseNotExists
+  - IsNewInstall_ShouldReturnFalse_WhenDatabaseExists
+  - ApplyFirstRunAdmin_ShouldUpdateAdminPassword
+  - ApplyFirstRunAdmin_ShouldDeleteDefaultAccounts
+  - AdoptDatabaseFile_ShouldMoveStagedToLive
+  - AdoptDatabaseFile_ShouldRejectCorruptedFile
+  - جميع الاختبارات نجحت: 13/13 (7 merge tests + 6 first-run tests)
 - **الملفات المتبقية:**
-  - اختبارات xUnit لشاشة أول التشغيل
   - اختبار يدوي على قاعدة جديدة وعلى قاعدة موجودة
 - **الـ Commits:**
   - `410e1e3` - Add FirstRunSetupWindow and detect new install in OnStartup
   - `8f54147` - Add GoogleDriveSyncService methods and apply first-run admin credentials
+  - `fe7faf8` - Add xUnit tests for first-run setup
 - **الملاحظات:**
   - التثبيتات الحالية تعمل بشكل طبيعي (لا شاشة)
   - البناء نجح: 0 أخطاء، 448 تحذير
