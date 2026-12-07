@@ -1,4 +1,4 @@
-ss# Devin's additions for security
+# Devin's additions for security
 bin/
 obj/
 .vs/
@@ -15,17 +15,14 @@ publish_v2.6/
 *.key
 TripleA_UserData/
 
+# استثناء: version.json مطلوب للبناء
+!version.json
+
 # Visual Studio files
 .vs/
-bin/
-obj/
 *.user
 *.suo
 *.cache
-*.dll
-*.exe
-*.pdb
-*.xml
 *.manifest
 
 # Build results

@@ -99,10 +99,6 @@ namespace SimpleAccountingAppNew
                 }
 
                 optionsBuilder.UseSqlite($"Data Source={databasePath}");
-                
-                // إيقاف تحذير التغييرات المعلقة مؤقتاً
-                optionsBuilder.ConfigureWarnings(warnings => 
-                    warnings.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
             }
         }
 
