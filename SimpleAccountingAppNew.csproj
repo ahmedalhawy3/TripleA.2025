@@ -52,7 +52,6 @@
 
   <PropertyGroup>
     <StartupObject>SimpleAccountingAppNew.Program</StartupObject>
-    <InternalsVisibleTo>SimpleAccountingAppNew.Tests</InternalsVisibleTo>
   </PropertyGroup>
 
   <ItemGroup>

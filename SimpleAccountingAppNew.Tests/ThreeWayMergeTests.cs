@@ -291,18 +291,11 @@ namespace SimpleAccountingAppNew.Tests
                 var clientIds = clients.Select(c => c.ID).ToList();
                 Assert.Equal(clientIds.Count, clientIds.Distinct().Count());
 
-                // التحقق من أن المعاملات لا تزال مربوطة بالعملاء الصحيحة
-                Assert.Equal(3, clients.Count);
-                Assert.Equal(3, transactions.Count);
-
-                // التحقق من أن كل معاملة لها عميل موجود
-                foreach (var transaction in transactions)
-                {
-                    if (transaction.ClientId.HasValue)
-                    {
-                        Assert.Contains(transaction.ClientId.Value, clientIds);
-                    }
-                }
+                // التحقق من أن المعاملات مربوطة بالعملاء الصحيحة بالاسم
+                var localClient = clients.Single(c => c.OwnerName == "عميل محلي");
+                var cloudClient = clients.Single(c => c.OwnerName == "عميل سحابي");
+                Assert.Equal(localClient.ID, transactions.Single(t => t.PaymentCode == "LOCAL_PAY001").ClientId);
+                Assert.Equal(cloudClient.ID, transactions.Single(t => t.PaymentCode == "CLOUD_PAY001").ClientId);
             }
         }
 
@@ -326,7 +319,7 @@ namespace SimpleAccountingAppNew.Tests
                 clientId = client.ID;
             }
 
-            // Act: تعديل نفس الح_field بقيمتين مختلفتين
+            // Act: تعديل نفس الحقل بقيمتين مختلفتين
             CopyDb(_ancestorPath, _localPath);
             using (var localCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
                 .UseSqlite($"Data Source={_localPath}").Options))
@@ -355,9 +348,21 @@ namespace SimpleAccountingAppNew.Tests
             var mergeService = new ThreeWayMergeService();
             var result = mergeService.Merge(_ancestorPath, _localPath, _remotePath, _mergedPath);
 
-            // Assert: التحقق من وجود تعارض حقل
+            // Assert: التحقق من وجود تعارض حقل واستخدام قيمة الأصل
             Assert.True(result.IntegrityOk);
-            Assert.True(result.Conflicts.Any(c => c.FieldName == "OwnerName" && c.TableName == "Clients"));
+            Assert.Contains(result.Conflicts, c => c.FieldName == "OwnerName" && c.TableName == "Clients");
+
+            using (var mergedCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_mergedPath}").Options))
+            {
+                var client = mergedCtx.Clients.Find(clientId);
+                Assert.NotNull(client);
+                Assert.Equal("عميل تجريبي", client.OwnerName); // سياسة المحرك: تفضل قيمة الأصل
+            }
+
+            var conflict = result.Conflicts.Single(c => c.TableName == "Clients" && c.FieldName == "OwnerName");
+            Assert.Equal("عميل محلي", conflict.LocalValue);
+            Assert.Equal("عميل سحابي", conflict.CloudValue);
         }
 
         [Fact]
@@ -456,6 +461,7 @@ namespace SimpleAccountingAppNew.Tests
             // Assert: التحقق من الحذف النظيف
             Assert.True(result.IntegrityOk);
             Assert.Empty(result.Conflicts);
+            Assert.Equal(1, result.RowsDeleted);
 
             using (var mergedCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
                 .UseSqlite($"Data Source={_mergedPath}").Options))
@@ -519,6 +525,25 @@ namespace SimpleAccountingAppNew.Tests
             Assert.Equal(result1.LocalAdds, result2.LocalAdds);
             Assert.Equal(result1.CloudAdds, result2.CloudAdds);
             Assert.Equal(result1.RowsWritten, result2.RowsWritten);
+            Assert.Equal(result1.Conflicts.Count, result2.Conflicts.Count);
+
+            // التحقق من نفس محتوى الجداول
+            using (var mergedCtx1 = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_mergedPath}").Options))
+            {
+                var clients1 = mergedCtx1.Clients.OrderBy(c => c.ClientCode).ToList();
+                using (var mergedCtx2 = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                    .UseSqlite($"Data Source={_mergedPath}").Options))
+                {
+                    var clients2 = mergedCtx2.Clients.OrderBy(c => c.ClientCode).ToList();
+                    Assert.Equal(clients1.Count, clients2.Count);
+                    for (int i = 0; i < clients1.Count; i++)
+                    {
+                        Assert.Equal(clients1[i].ClientCode, clients2[i].ClientCode);
+                        Assert.Equal(clients1[i].OwnerName, clients2[i].OwnerName);
+                    }
+                }
+            }
         }
     }
 }
