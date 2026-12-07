@@ -40,7 +40,7 @@ namespace SimpleAccountingAppNew.Services
                     return doc.RootElement.GetProperty("Version").GetString() ?? "1.0.0";
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to parse version.json: {ex.Message}"); }
             return "1.0.0";
         }
 
@@ -208,7 +208,7 @@ namespace SimpleAccountingAppNew.Services
                 var logMessage = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}";
                 File.AppendAllText(LogPath, logMessage + Environment.NewLine);
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to write update log: {ex.Message}"); }
         }
     }
 

@@ -31,7 +31,7 @@ namespace SimpleAccountingAppNew
                     return versionData?.Version ?? "1.0.2";
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to parse version.json: {ex.Message}"); }
 
             // Fallback to assembly version
             return System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();

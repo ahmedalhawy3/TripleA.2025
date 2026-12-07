@@ -385,7 +385,10 @@ namespace SimpleAccountingAppNew
                                 {
                                     File.Delete(oldBackup);
                                 }
-                                catch { }
+                                catch (Exception ex)
+                                {
+                                    LogException(ex, "DeleteOldBackup");
+                                }
                             }
                         }
                         catch (Exception backupEx)

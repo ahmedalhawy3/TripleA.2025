@@ -132,14 +132,14 @@ namespace SimpleAccountingAppNew.Services
                             if (registryKey == keyText)
                             {
                                 // المفتاح مطابق - حذف الملف القديم
-                                try { File.Delete(path); } catch { }
+                                try { File.Delete(path); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to delete old key file: {ex.Message}"); }
                             }
                             return keyText;
                         }
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to get key from file: {ex.Message}"); }
 
             // رابعاً: Registry (DPAPI) - الطريقة الآمنة الوحيدة
             try
@@ -155,7 +155,7 @@ namespace SimpleAccountingAppNew.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to get key from registry: {ex.Message}"); }
 
             return string.Empty;
         }
@@ -172,7 +172,7 @@ namespace SimpleAccountingAppNew.Services
                     key.SetValue("", encrypted);
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to save key to registry: {ex.Message}"); }
         }
 
         private static string? GetKeyFromRegistry()
@@ -190,7 +190,7 @@ namespace SimpleAccountingAppNew.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to get key from registry: {ex.Message}"); }
             return null;
         }
 
@@ -1172,7 +1172,7 @@ IMPORTANT RULES:
                 File.AppendAllText(Path.Combine(AppFolder, "ai-errors.log"),
                     $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}");
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to write AI error log: {ex.Message}"); }
         }
 
         private static string GetMimeType(string filePath)
@@ -1203,7 +1203,7 @@ IMPORTANT RULES:
                     return jsonText;
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to read examples file: {ex.Message}"); }
 
             return null;
         }
@@ -1314,7 +1314,7 @@ IMPORTANT RULES:
                     return JsonSerializer.Deserialize<List<ExampleEntry>>(json) ?? new List<ExampleEntry>();
                 }
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to parse examples: {ex.Message}"); }
             return new List<ExampleEntry>();
         }
 
@@ -1327,7 +1327,7 @@ IMPORTANT RULES:
                 var json = JsonSerializer.Serialize(examples, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(ExamplesFile, json);
             }
-            catch { }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to save examples: {ex.Message}"); }
         }
 
         private static string GetRelevantExamples(string question)
