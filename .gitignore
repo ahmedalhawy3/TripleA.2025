@@ -15,8 +15,13 @@ publish_v2.6/
 *.key
 TripleA_UserData/
 
-# استثناء: version.json مطلوب للبناء
+# استثناءات
 !version.json
+!.editorconfig
+
+# مجلدات النشر
+publish_v*/
+Releases/
 
 # Visual Studio files
 .vs/
