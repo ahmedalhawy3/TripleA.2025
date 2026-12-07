@@ -1,5 +1,5 @@
 {
-  "Version": "1.2.1",
+  "Version": "1.2.2",
   "ReleaseDate": "2026-12-07",
-  "ReleaseNotes": "إصلاحات جودة الكود - حذف الحزم غير المستخدمة + تصحيح .gitignore + فحص pending model changes"
+  "ReleaseNotes": "إضافة حقول المزامنة (UpdatedAtUtc, SyncId) - تحسين المزامنة السحابية - توحيد التواريخ التقنية UTC"
 }

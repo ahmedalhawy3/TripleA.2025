@@ -66,7 +66,7 @@ Set-Content "version.json" $jsonContent
 
 # Setup.iss
 $setupContent = Get-Content "Setup.iss" -Raw
-$setupContent = $setupContent -replace '#define MyAppVersion ".*?"', "#define MyAppVersion `"$Version`""
+$setupContent = $setupContent -replace 'MyAppVersion ".*?"', "MyAppVersion ""$Version"""
 Set-Content "Setup.iss" $setupContent -NoNewline
 
 Write-ColorOutput Green "✓ تم تحديث الإصدار إلى $Version"
