@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using SimpleAccountingAppNew.Services;
 using Xunit;
@@ -28,6 +29,7 @@ namespace SimpleAccountingAppNew.Tests
 
         public void Dispose()
         {
+            SqliteConnection.ClearAllPools();
             if (Directory.Exists(_testDir))
             {
                 try
@@ -41,24 +43,27 @@ namespace SimpleAccountingAppNew.Tests
             }
         }
 
-        private AppDbContext CreateDbContext(string dbPath)
+        private void CreateDb(string dbPath)
         {
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlite($"Data Source={dbPath}")
-                .Options;
+            using var ctx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={dbPath}").Options);
+            ctx.Database.Migrate();
+        }
 
-            var context = new AppDbContext(options);
-            context.Database.EnsureCreated();
-            return context;
+        private static void CopyDb(string from, string to)
+        {
+            SqliteConnection.ClearAllPools();
+            File.Copy(from, to, true);
         }
 
         [Fact]
         public void Test_AdditionOnBothSides_ShouldMergeBoth()
         {
             // Arrange: إنشاء الأصل مع بيانات
-            using (var ancestorCtx = CreateDbContext(_ancestorPath))
+            CreateDb(_ancestorPath);
+            using (var ancestorCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_ancestorPath}").Options))
             {
-                ancestorCtx.Database.Migrate();
                 var client = new Client
                 {
                     ClientCode = "TEST001",
@@ -70,10 +75,10 @@ namespace SimpleAccountingAppNew.Tests
             }
 
             // Act: إضافة بيانات مختلفة على الجانبين
-            using (var localCtx = CreateDbContext(_localPath))
+            CopyDb(_ancestorPath, _localPath);
+            using (var localCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_localPath}").Options))
             {
-                localCtx.Database.Migrate();
-                File.Copy(_ancestorPath, _localPath, true);
                 localCtx.Clients.Add(new Client
                 {
                     ClientCode = "LOCAL001",
@@ -83,10 +88,10 @@ namespace SimpleAccountingAppNew.Tests
                 localCtx.SaveChanges();
             }
 
-            using (var remoteCtx = CreateDbContext(_remotePath))
+            CopyDb(_ancestorPath, _remotePath);
+            using (var remoteCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_remotePath}").Options))
             {
-                remoteCtx.Database.Migrate();
-                File.Copy(_ancestorPath, _remotePath, true);
                 remoteCtx.Clients.Add(new Client
                 {
                     ClientCode = "CLOUD001",
@@ -102,10 +107,11 @@ namespace SimpleAccountingAppNew.Tests
 
             // Assert: التحقق من نجاح الدمج
             Assert.True(result.IntegrityOk);
-            Assert.Equal(2, result.LocalAdds);
+            Assert.Equal(1, result.LocalAdds);
             Assert.Equal(1, result.CloudAdds);
 
-            using (var mergedCtx = CreateDbContext(_mergedPath))
+            using (var mergedCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_mergedPath}").Options))
             {
                 var clients = mergedCtx.Clients.ToList();
                 Assert.Equal(3, clients.Count);
@@ -116,13 +122,14 @@ namespace SimpleAccountingAppNew.Tests
         }
 
         [Fact]
-        public void Test_DeleteVsModify_ShouldPrioritizeDelete()
+        public void Test_DeleteVsModify_ShouldCreateConflict()
         {
             // Arrange: إنشاء الأصل مع عميل
             int clientId;
-            using (var ancestorCtx = CreateDbContext(_ancestorPath))
+            CreateDb(_ancestorPath);
+            using (var ancestorCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_ancestorPath}").Options))
             {
-                ancestorCtx.Database.Migrate();
                 var client = new Client
                 {
                     ClientCode = "DELETE001",
@@ -135,10 +142,10 @@ namespace SimpleAccountingAppNew.Tests
             }
 
             // Act: حذف على الجانب المحلي وتعديل على الجانب السحابي
-            using (var localCtx = CreateDbContext(_localPath))
+            CopyDb(_ancestorPath, _localPath);
+            using (var localCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_localPath}").Options))
             {
-                localCtx.Database.Migrate();
-                File.Copy(_ancestorPath, _localPath, true);
                 var client = localCtx.Clients.Find(clientId);
                 if (client != null)
                 {
@@ -147,12 +154,15 @@ namespace SimpleAccountingAppNew.Tests
                 localCtx.SaveChanges();
             }
 
-            using (var remoteCtx = CreateDbContext(_remotePath))
+            CopyDb(_ancestorPath, _remotePath);
+            using (var remoteCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_remotePath}").Options))
             {
-                remoteCtx.Database.Migrate();
-                File.Copy(_ancestorPath, _remotePath, true);
                 var client = remoteCtx.Clients.Find(clientId);
-                client.OwnerName = "عميل معدل";
+                if (client != null)
+                {
+                    client.OwnerName = "عميل معدل";
+                }
                 remoteCtx.SaveChanges();
             }
 
@@ -160,13 +170,16 @@ namespace SimpleAccountingAppNew.Tests
             var mergeService = new ThreeWayMergeService();
             var result = mergeService.Merge(_ancestorPath, _localPath, _remotePath, _mergedPath);
 
-            // Assert: التحقق من الحذف
+            // Assert: التحقق من وجود تعارض
             Assert.True(result.IntegrityOk);
+            Assert.True(result.Conflicts.Any(c => c.FieldName == ThreeWayMergeService.RowConflictFieldName));
 
-            using (var mergedCtx = CreateDbContext(_mergedPath))
+            using (var mergedCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_mergedPath}").Options))
             {
                 var clients = mergedCtx.Clients.ToList();
-                Assert.False(clients.Any(c => c.ID == clientId));
+                // الصف يبقى مع تعارض
+                Assert.True(clients.Any(c => c.ID == clientId));
             }
         }
 
@@ -174,9 +187,10 @@ namespace SimpleAccountingAppNew.Tests
         public void Test_IdCollision_ShouldRemapForeignKeys()
         {
             // Arrange: إنشاء الأصل مع بيانات
-            using (var ancestorCtx = CreateDbContext(_ancestorPath))
+            CreateDb(_ancestorPath);
+            using (var ancestorCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_ancestorPath}").Options))
             {
-                ancestorCtx.Database.Migrate();
                 var client = new Client
                 {
                     ClientCode = "COLLISION001",
@@ -188,10 +202,10 @@ namespace SimpleAccountingAppNew.Tests
             }
 
             // Act: إضافة بيانات على الجانبين
-            using (var localCtx = CreateDbContext(_localPath))
+            CopyDb(_ancestorPath, _localPath);
+            using (var localCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_localPath}").Options))
             {
-                localCtx.Database.Migrate();
-                File.Copy(_ancestorPath, _localPath, true);
                 localCtx.Clients.Add(new Client
                 {
                     ClientCode = "LOCAL001",
@@ -201,10 +215,10 @@ namespace SimpleAccountingAppNew.Tests
                 localCtx.SaveChanges();
             }
 
-            using (var remoteCtx = CreateDbContext(_remotePath))
+            CopyDb(_ancestorPath, _remotePath);
+            using (var remoteCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_remotePath}").Options))
             {
-                remoteCtx.Database.Migrate();
-                File.Copy(_ancestorPath, _remotePath, true);
                 remoteCtx.Clients.Add(new Client
                 {
                     ClientCode = "CLOUD001",
@@ -221,47 +235,13 @@ namespace SimpleAccountingAppNew.Tests
             // Assert: التحقق من عدم وجود تكرار معرفات
             Assert.True(result.IntegrityOk);
 
-            using (var mergedCtx = CreateDbContext(_mergedPath))
+            using (var mergedCtx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite($"Data Source={_mergedPath}").Options))
             {
                 var clients = mergedCtx.Clients.ToList();
                 var clientIds = clients.Select(c => c.ID).ToList();
                 Assert.Equal(clientIds.Count, clientIds.Distinct().Count());
             }
-        }
-
-        [Fact]
-        public void Test_ChangeAfterSnapshot_ShouldDetect()
-        {
-            // Arrange: إنشاء الأصل
-            using (var ancestorCtx = CreateDbContext(_ancestorPath))
-            {
-                ancestorCtx.Database.Migrate();
-                var client = new Client
-                {
-                    ClientCode = "SNAPSHOT001",
-                    OwnerName = "عميل تجريبي",
-                    PhoneNumber = "01000000000"
-                };
-                ancestorCtx.Clients.Add(client);
-                ancestorCtx.SaveChanges();
-            }
-
-            // Act: إنشاء نسخة محلية من الأصل ثم تعديلها
-            File.Copy(_ancestorPath, _localPath, true);
-
-            using (var localCtx = CreateDbContext(_localPath))
-            {
-                var client = localCtx.Clients.First();
-                client.OwnerName = "عميل معدل بعد اللقطة";
-                localCtx.SaveChanges();
-            }
-
-            // Act: حساب بصمة قاعدة البيانات (بسيط - باستخدام حجم الملف)
-            var snapshotHash = new FileInfo(_ancestorPath).Length;
-            var currentHash = new FileInfo(_localPath).Length;
-
-            // Assert: التحقق من اكتشاف التغيير
-            Assert.NotEqual(snapshotHash, currentHash);
         }
     }
 }

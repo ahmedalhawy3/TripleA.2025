@@ -208,14 +208,14 @@ namespace SimpleAccountingAppNew.Services
                                                 maxY = Math.Max(maxY, endPoint[1]);
                                             }
                                         }
-                                        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                        catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                                     }
                                 }
                             }
-                            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                            catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                         }
                     }
-                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                    catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
 
                     // حساب هامش خارج المبنى (5 أمتار)
                     double margin = 5.0 * unitConversionFactor;
@@ -268,7 +268,7 @@ namespace SimpleAccountingAppNew.Services
                                         continue;
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
 
                                 // استخراج Attributes
                                 try
@@ -282,7 +282,7 @@ namespace SimpleAccountingAppNew.Services
                                         }
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
 
                                 // استخراج Dynamic Block Properties
                                 try
@@ -299,7 +299,7 @@ namespace SimpleAccountingAppNew.Services
                                         }
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
 
                                 quantities.Add(item);
                             }
@@ -338,7 +338,7 @@ namespace SimpleAccountingAppNew.Services
                                             item.Description += $" - الطول: {convertedLength:F2}";
                                         }
                                     }
-                                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                    catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                                 }
 
                                 quantities.Add(item);
@@ -356,7 +356,7 @@ namespace SimpleAccountingAppNew.Services
                                     item.X = insertionPoint[0];
                                     item.Y = insertionPoint[1];
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
 
                                 quantities.Add(item);
                             }
@@ -387,11 +387,11 @@ namespace SimpleAccountingAppNew.Services
                                                     item.Attributes[$"Row{r}_Col{c}"] = cellText;
                                                 }
                                             }
-                                            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                            catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                                         }
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
 
                                 quantities.Add(item);
                             }
@@ -487,13 +487,13 @@ namespace SimpleAccountingAppNew.Services
                                                 Text = cell.TextString ?? ""
                                             });
                                         }
-                                        catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                        catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                                     }
                                 }
 
                                 tables.Add(tableData);
                             }
-                            catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                            catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                         }
                     }
 
@@ -779,7 +779,7 @@ namespace SimpleAccountingAppNew.Services
                                         }
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                             }
                         }
                         else
@@ -788,7 +788,7 @@ namespace SimpleAccountingAppNew.Services
                             System.Diagnostics.Debug.WriteLine($"الخلايا الموجودة: {string.Join(", ", tableData.Keys.Take(10))}");
                         }
                     }
-                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                    catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                 }
             }
             catch (Exception ex)
@@ -975,7 +975,7 @@ namespace SimpleAccountingAppNew.Services
                                         geometry.CeilingArea += area;
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                             }
                             // استخراج مساحات من Polyline المغلقة
                             else if (entity.ObjectName != null && entity.ObjectName.ToString().Contains("Polyline"))
@@ -1002,7 +1002,7 @@ namespace SimpleAccountingAppNew.Services
                                         }
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                             }
                             // استخراج الفتحات من Blocks
                             else if (entity.ObjectName != null && entity.ObjectName.ToString().Contains("BlockReference"))
@@ -1038,7 +1038,7 @@ namespace SimpleAccountingAppNew.Services
                                             }
                                         }
                                     }
-                                    catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                    catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
 
                                     // تحديد نوع الفتحة من الاسم أو الطبقة
                                     string openingType = "";
@@ -1067,7 +1067,7 @@ namespace SimpleAccountingAppNew.Services
                                         });
                                     }
                                 }
-                                catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"AutoCAD parse error: {ex.Message}"); }
+                                catch (Exception ex) { App.LogException(ex, "AutoCADParseError"); }
                             }
                         }
                         catch (Exception ex)

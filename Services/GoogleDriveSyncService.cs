@@ -191,7 +191,7 @@ namespace SimpleAccountingAppNew.Services
             {
                 foreach (string file in Directory.GetFiles(_folderPath, "*.token"))
                 {
-                    try { File.Delete(file); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to delete token file: {ex.Message}"); }
+                    try { File.Delete(file); } catch (Exception ex) { App.LogException(ex, "DeleteTokenFile"); }
                 }
             }
             return Task.CompletedTask;
@@ -339,10 +339,10 @@ namespace SimpleAccountingAppNew.Services
             // 2) حذف الرمز المحلي وحالة المزامنة والتنزيل المُرحّل ونسخة الأصل المشترك
             //    (حذف الحالة يمسح هوية القاعدة وبصمة الأصل — إعادة الاتصال بعدها تُعدّ
             //    اعتماداً جديداً من الصفر، وهو المخرج المقصود من رفض «قاعدة غير معروفة»)
-            try { await _dataStore.ClearAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to clear data store: {ex.Message}"); }
-            try { if (File.Exists(SyncStatePath)) File.Delete(SyncStatePath); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to delete sync state: {ex.Message}"); }
-            try { if (File.Exists(PendingDownloadPath)) File.Delete(PendingDownloadPath); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to delete pending download: {ex.Message}"); }
-            try { if (File.Exists(AncestorPath)) File.Delete(AncestorPath); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to delete ancestor: {ex.Message}"); }
+            try { await _dataStore.ClearAsync(); } catch (Exception ex) { App.LogException(ex, "ClearDataStore"); }
+            try { if (File.Exists(SyncStatePath)) File.Delete(SyncStatePath); } catch (Exception ex) { App.LogException(ex, "DeleteSyncState"); }
+            try { if (File.Exists(PendingDownloadPath)) File.Delete(PendingDownloadPath); } catch (Exception ex) { App.LogException(ex, "DeletePendingDownload"); }
+            try { if (File.Exists(AncestorPath)) File.Delete(AncestorPath); } catch (Exception ex) { App.LogException(ex, "DeleteAncestor"); }
             _driveService = null;
         }
 
@@ -462,7 +462,7 @@ namespace SimpleAccountingAppNew.Services
                         || !string.Equals(localHash, state.AncestorFingerprint, StringComparison.OrdinalIgnoreCase)))
                 {
                     string? localIdentity = null;
-                    try { localIdentity = TryReadDatabaseIdentity(localDbPath); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"Failed to read database identity: {ex.Message}"); }
+                    try { localIdentity = TryReadDatabaseIdentity(localDbPath); } catch (Exception ex) { App.LogException(ex, "ReadDatabaseIdentity"); }
 
                     if (state.DatabaseId != null
                         && !string.Equals(localIdentity, state.DatabaseId, StringComparison.Ordinal))

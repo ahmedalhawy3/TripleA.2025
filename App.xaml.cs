@@ -112,7 +112,7 @@ namespace SimpleAccountingAppNew
             }
         }
 
-        private static void LogException(Exception ex, string context = "")
+        internal static void LogException(Exception ex, string context = "")
         {
             try
             {
