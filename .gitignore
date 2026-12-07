@@ -15,10 +15,6 @@ publish_v2.6/
 *.key
 TripleA_UserData/
 
-# استثناءات
-!version.json
-!.editorconfig
-
 # مجلدات النشر
 publish_v*/
 Releases/
@@ -262,6 +258,9 @@ $Recycle.Bin/
 *.config
 *.json
 *.xml
+
+# استثناءات
+!version.json
 
 # Temporary files
 *.tmp

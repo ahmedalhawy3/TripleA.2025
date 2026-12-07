@@ -1,5 +1,5 @@
 {
-  "Version": "1.2.0",
-  "ReleaseDate": "2026-12-02",
-  "ReleaseNotes": "دمج ثلاثي الاتجاهات + حارس قاعدة البيانات الغريبة + نافذة حل التعارضات"
+  "Version": "1.2.1",
+  "ReleaseDate": "2026-12-07",
+  "ReleaseNotes": "إصلاحات جودة الكود - حذف الحزم غير المستخدمة + تصحيح .gitignore + فحص pending model changes"
 }
