@@ -337,6 +337,26 @@ namespace SimpleAccountingAppNew
                 LogException(ex, "CloudSyncPendingDownload");
             }
 
+            // كشف التثبيت الجديد: ملف القاعدة الحية غير موجود قبل Migrate
+            bool isNewInstall = !File.Exists(GoogleDriveSyncService.GetLiveDatabasePath());
+
+            // شاشة أول تشغيل للتثبيت الجديد فقط
+            if (isNewInstall)
+            {
+                var firstRunWindow = new FirstRunSetupWindow();
+                bool? result = firstRunWindow.ShowDialog();
+
+                if (result != true)
+                {
+                    // المستخدم ألغى - إنهاء البرنامج
+                    ShutdownApplication();
+                    return;
+                }
+
+                // إذا اختار "الاتصال بالسحابة"، قاعدة البيانات موجودة الآن
+                // إذا اختار "قاعدة جديدة"، سنقوم بإنشائها في الخطوات التالية
+            }
+
             // Initialize database
             try
             {
