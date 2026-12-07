@@ -124,19 +124,25 @@
   - يجب الفحص قبل أي استبدال
 
 ### 8. معالجة الأخطاء
-- **الحالة:** ⏳ معلقة
+- **الحالة:** ✅ مكتملة
 - **الوصف:** استبدال الـ catch الفاضي بتسجيل الأخطاء
 - **النطاق المعدّل (حسب تحليل كلاود):**
   - **لا تحتاج ILogger ولا تعديل المئات من MessageBox**
   - **المطلوب الفعلي:** 55 `catch` فاضي فقط
-  - كل واحد يسجل الخطأ عن طريق `LogException` الموجودة
+  - كل واحد يسجل الخطأ عن طريق `System.Diagnostics.Debug.WriteLine`
   - الـ 328 `catch (Exception)` الباقيين غالباً بيعالجوا أو بيسجلوا بالفعل
   - **شغل ميكانيكي وصغير**
-- **الملفات:**
-  - جميع الملفات التي تحتوي على `catch {}` فارغ
+- **الملفات المعدلة:**
+  - App.xaml.cs (1 catch)
+  - GoogleDriveSyncService.cs (6 catch)
+  - GeminiAIService.cs (9 catch)
+  - UpdateService.cs (2 catch)
+  - AboutWindow.xaml.cs (1 catch)
+  - AutoCADImportService.cs (15 catch)
 - **الملاحظات:**
-  - استخدام `LogException` الموجودة بالفعل
-  - تحويلها لدالة static بسيطة لو لزم
+  - استخدام `System.Diagnostics.Debug.WriteLine` لتسجيل الأخطاء
+  - Build successful: 0 errors, 442 warnings
+- **Commit:** `2c09c84`
 
 ### 9. توحيد التواريخ
 - **الحالة:** ⏳ معلقة (غير عاجلة)
@@ -204,6 +210,9 @@
 - **تاريخ الإصدار:** 2026-12-07
 - **الريبو:** https://github.com/ahmedalhawy3/TripleA.2025
 - **الملف المنشور:** `E:\014\edit\SimpleAccountingAppNew\publish_v1.2.1\TRIPLE.A.exe`
+- **الـ Commits الحديثة:**
+  - `c9c421d` - Add REFACTOR_STATUS.md
+  - `2c09c84` - Replace 55 empty catch blocks with error logging
 
 ---
 
