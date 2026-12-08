@@ -248,7 +248,7 @@
                                 
                                 <!-- الرسم البياني -->
                                 <Border Grid.Column="1" Background="#2C3E50" CornerRadius="8" Margin="10,0,0,0" Padding="10" MinHeight="300">
-                                    <oxy:PlotView x:Name="ExpensePieChart" Model="{Binding PieChartModel}" MinHeight="280"/>
+                                    <oxy:PlotView x:Name="ExpensePieChart" MinHeight="280"/>
                                 </Border>
                             </Grid>
                         </Grid>

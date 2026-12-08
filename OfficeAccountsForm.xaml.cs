@@ -53,22 +53,52 @@ namespace SimpleAccountingAppNew
             YearComboBox.ItemsSource = Enumerable.Range(2010, currentYear - 2010 + 4).Select(y => y.ToString()).ToList();
             YearComboBox.SelectedValue = currentYear.ToString();
 
-            LoadCompanyLogo();
-            LoadEmployees();
-            ReceiverEmployeeComboBox.ItemsSource = Employees;
-            ReceiverEmployeeComboBox.DisplayMemberPath = "Name";
-            EmployeeAdvanceComboBox.ItemsSource = Employees;
-            EmployeeAdvanceComboBox.DisplayMemberPath = "Name";
+            try
+            {
+                LoadCompanyLogo();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطأ في تحميل شعار الشركة: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+            try
+            {
+                LoadEmployees();
+                ReceiverEmployeeComboBox.ItemsSource = Employees;
+                ReceiverEmployeeComboBox.DisplayMemberPath = "Name";
+                EmployeeAdvanceComboBox.ItemsSource = Employees;
+                EmployeeAdvanceComboBox.DisplayMemberPath = "Name";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطأ في تحميل الموظفين: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             // قائمة ثابتة لطرق الدفع (4 حسابات رئيسية فقط)
             TreasuryAccountComboBox.ItemsSource = new List<string> { "كاش", "حساب بنكي", "محفظة", "من العهدة" };
 
             ExpenseTypeComboBox.SelectionChanged += ExpenseTypeComboBox_SelectionChanged;
 
-            LoadOfficeExpenses();
-            CategoryComboBox_SelectionChanged(null, null);
-            UpdateCurrentTotal();
-            UpdateStatistics();
+            try
+            {
+                LoadOfficeExpenses();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطأ في تحميل المصروفات: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+            try
+            {
+                CategoryComboBox_SelectionChanged(null, null);
+                UpdateCurrentTotal();
+                UpdateStatistics();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطأ في تحديث الإحصائيات: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
 
             // دائماً في وضع إضافة جديد
             _currentEditingExpense = null;
