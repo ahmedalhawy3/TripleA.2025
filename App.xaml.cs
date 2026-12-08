@@ -177,7 +177,7 @@ namespace SimpleAccountingAppNew
 
             try
             {
-                LogException(new Exception($"ShutdownApplication called. Windows count: {Current.Windows.Count}"), "ShutdownApplication");
+                LogException(new Exception($"ShutdownApplication called. Windows count: {Current.Windows.Count}\nStackTrace: {Environment.StackTrace}"), "ShutdownApplication");
                 System.Diagnostics.Debug.WriteLine($"ShutdownApplication called. Windows count: {Current.Windows.Count}");
 
                 // Close all open windows first
@@ -354,9 +354,6 @@ namespace SimpleAccountingAppNew
                     return;
                 }
 
-                // شاشة أول تشغيل اكتملت بنجاح
-                _startupComplete = true;
-
                 // إذا اختار "الاتصال بالسحابة"، قاعدة البيانات موجودة الآن
                 // إذا اختار "قاعدة جديدة"، سنقوم بإنشائها في الخطوات التالية
             }
@@ -527,20 +524,19 @@ namespace SimpleAccountingAppNew
                             if (firstrunSettings != null && firstrunSettings.GetProperty("Mode").GetString() == "NewDatabase")
                             {
                                 string username = firstrunSettings.GetProperty("Username").GetString();
-                                string password = firstrunSettings.GetProperty("Password").GetString();
+                                string passwordHash = firstrunSettings.GetProperty("Password").GetString();
 
-                                // تحديث كلمة مرور المدير باستخدام PasswordHasher
+                                // تحديث كلمة مرور المدير - الهاش جاهز، لا تعيد التجزئة
                                 var adminUser = dbContext.Users.FirstOrDefault(u => u.Username == "admin");
                                 if (adminUser != null)
                                 {
-                                    // استخدام PasswordHasher من SimpleAccountingAppNew (مشابه لـ Identity)
-                                    adminUser.PasswordHash = PasswordHasher.HashPassword(password);
+                                    adminUser.PasswordHash = passwordHash;
                                     dbContext.SaveChanges();
                                 }
 
                                 // حذف حسابي accountant وviewer المزروعين (فقط في هذا المسار)
-                                var accountantUser = dbContext.Users.FirstOrDefault(u => u.Username == "ACC@2024");
-                                var viewerUser = dbContext.Users.FirstOrDefault(u => u.Username == "VIEW@2024");
+                                var accountantUser = dbContext.Users.FirstOrDefault(u => u.Username == "accountant");
+                                var viewerUser = dbContext.Users.FirstOrDefault(u => u.Username == "viewer");
 
                                 if (accountantUser != null && accountantUser.PasswordHash == DatabaseSeeder.DefaultAccountantHash)
                                 {
@@ -554,13 +550,25 @@ namespace SimpleAccountingAppNew
 
                                 dbContext.SaveChanges();
                             }
-
-                            // حذف ملف الإعدادات المؤقت
-                            File.Delete(tempSettingsPath);
                         }
                         catch (Exception ex)
                         {
                             LogException(ex, "ApplyFirstRunSettings");
+                        }
+                        finally
+                        {
+                            // حذف ملف الإعدادات المؤقت دائماً
+                            if (File.Exists(tempSettingsPath))
+                            {
+                                try
+                                {
+                                    File.Delete(tempSettingsPath);
+                                }
+                                catch (Exception ex)
+                                {
+                                    LogException(ex, "DeleteFirstRunTempFile");
+                                }
+                            }
                         }
                     }
 
@@ -636,14 +644,11 @@ namespace SimpleAccountingAppNew
             // Open login window (this prevents the app from exiting immediately)
             try
             {
-                // إكمال بدء التشغيل للتثبيتات القديمة
-                if (!_startupComplete)
-                {
-                    _startupComplete = true;
-                }
-
                 LoginPage loginWindow = new LoginPage();
                 loginWindow.Show();
+
+                // علم اكتمال بدء التشغيل بعد ظهور شاشة الدخول فقط
+                _startupComplete = true;
             }
             catch (Exception ex)
             {
@@ -658,7 +663,7 @@ namespace SimpleAccountingAppNew
 
         protected override void OnExit(ExitEventArgs e)
         {
-            LogException(new Exception("OnExit called"), "OnExit");
+            LogException(new Exception($"OnExit called. StackTrace: {Environment.StackTrace}"), "OnExit");
             System.Diagnostics.Debug.WriteLine("OnExit called");
 
             // Watchdog: Force kill process after 5 seconds if anything hangs

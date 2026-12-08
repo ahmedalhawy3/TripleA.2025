@@ -105,7 +105,8 @@ namespace SimpleAccountingAppNew.Tests
 
             // Act: تحديث كلمة مرور المدير
             string newPassword = "NewPassword123";
-            ApplyFirstRunAdmin(_tempDbPath, "admin", newPassword);
+            string passwordHash = PasswordHasher.HashPassword(newPassword);
+            ApplyFirstRunAdmin(_tempDbPath, "admin", passwordHash);
 
             // Assert: التحقق من تحديث كلمة المرور
             using (var ctx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
@@ -129,7 +130,8 @@ namespace SimpleAccountingAppNew.Tests
             }
 
             // Act: تحديث كلمة مرور المدير
-            ApplyFirstRunAdmin(_tempDbPath, "admin", "NewPassword123");
+            string passwordHash = PasswordHasher.HashPassword("NewPassword123");
+            ApplyFirstRunAdmin(_tempDbPath, "admin", passwordHash);
 
             // Assert: التحقق من حذف حسابي accountant وviewer
             using (var ctx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
@@ -186,21 +188,21 @@ namespace SimpleAccountingAppNew.Tests
         }
 
         // Helper methods
-        private void ApplyFirstRunAdmin(string dbPath, string username, string password)
+        private void ApplyFirstRunAdmin(string dbPath, string username, string passwordHash)
         {
             using (var ctx = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
                 .UseSqlite($"Data Source={dbPath}").Options))
             {
-                var adminUser = ctx.Users.FirstOrDefault(u => u.Username == username);
+                var adminUser = ctx.Users.FirstOrDefault(u => u.Username == "admin");
                 if (adminUser != null)
                 {
-                    adminUser.PasswordHash = PasswordHasher.HashPassword(password);
+                    adminUser.PasswordHash = passwordHash;
                     ctx.SaveChanges();
                 }
 
-                // حذف حسابي accountant وviewer المزروعين
-                var accountantUser = ctx.Users.FirstOrDefault(u => u.Username == "ACC@2024");
-                var viewerUser = ctx.Users.FirstOrDefault(u => u.Username == "VIEW@2024");
+                // حذف حسابي accountant وviewer المزروعين (الأسماء الصحيحة)
+                var accountantUser = ctx.Users.FirstOrDefault(u => u.Username == "accountant");
+                var viewerUser = ctx.Users.FirstOrDefault(u => u.Username == "viewer");
 
                 if (accountantUser != null && accountantUser.PasswordHash == DatabaseSeeder.DefaultAccountantHash)
                 {
