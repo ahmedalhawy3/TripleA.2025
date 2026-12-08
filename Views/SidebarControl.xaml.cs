@@ -100,6 +100,7 @@ namespace SimpleAccountingAppNew.Views
         private void Treasury_Click(object sender, RoutedEventArgs e)
         {
             var treasuryWindow = new TreasuryWindow();
+            treasuryWindow.Owner = Window.GetWindow(this);
             treasuryWindow.Show();
             CloseCurrentWindow();
         }
@@ -107,6 +108,7 @@ namespace SimpleAccountingAppNew.Views
         private void OfficeExpenses_Click(object sender, RoutedEventArgs e)
         {
             var officeAccountsForm = new OfficeAccountsForm();
+            officeAccountsForm.Owner = Window.GetWindow(this);
             officeAccountsForm.Show();
             CloseCurrentWindow();
         }
@@ -114,6 +116,7 @@ namespace SimpleAccountingAppNew.Views
         private void Employees_Click(object sender, RoutedEventArgs e)
         {
             var employeesPage = new EmployeesPage();
+            employeesPage.Owner = Window.GetWindow(this);
             employeesPage.Show();
             CloseCurrentWindow();
         }
@@ -121,6 +124,7 @@ namespace SimpleAccountingAppNew.Views
         private void Reports_Click(object sender, RoutedEventArgs e)
         {
             var reportsWindow = new AdvancedReportsWindow();
+            reportsWindow.Owner = Window.GetWindow(this);
             reportsWindow.Show();
             CloseCurrentWindow();
         }
@@ -128,6 +132,7 @@ namespace SimpleAccountingAppNew.Views
         private void Backup_Click(object sender, RoutedEventArgs e)
         {
             var backupWindow = new BackupRestoreWindow();
+            backupWindow.Owner = Window.GetWindow(this);
             backupWindow.Show();
             CloseCurrentWindow();
         }
