@@ -29,6 +29,7 @@ namespace SimpleAccountingAppNew
         public static bool IsFullScreen { get; set; } = false;
         private static UpdateService? _updateService;
         private static bool _shuttingDown = false;
+        private static bool _startupComplete = false;
 
         private static void InitializeLogging()
         {
@@ -291,7 +292,7 @@ namespace SimpleAccountingAppNew
                     if (sender is Window w)
                         w.Closed += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
                         {
-                            if (!_shuttingDown && Current.Windows.Count == 0)
+                            if (!_shuttingDown && Current.Windows.Count == 0 && _startupComplete)
                             {
                                 ShutdownApplication();
                             }
@@ -352,6 +353,9 @@ namespace SimpleAccountingAppNew
                     ShutdownApplication();
                     return;
                 }
+
+                // شاشة أول تشغيل اكتملت بنجاح
+                _startupComplete = true;
 
                 // إذا اختار "الاتصال بالسحابة"، قاعدة البيانات موجودة الآن
                 // إذا اختار "قاعدة جديدة"، سنقوم بإنشائها في الخطوات التالية
@@ -632,6 +636,12 @@ namespace SimpleAccountingAppNew
             // Open login window (this prevents the app from exiting immediately)
             try
             {
+                // إكمال بدء التشغيل للتثبيتات القديمة
+                if (!_startupComplete)
+                {
+                    _startupComplete = true;
+                }
+
                 LoginPage loginWindow = new LoginPage();
                 loginWindow.Show();
             }

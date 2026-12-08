@@ -572,6 +572,7 @@ namespace SimpleAccountingAppNew.Services
                             state.LastSyncUtc = DateTime.UtcNow;
                             state.LastDirection = "UpToDate";
                             state.PendingDownload = null;
+                            RefreshAncestor(DownloadTempPath, localHash, state);
                             SaveState(state);
                             TryDeleteFile(DownloadTempPath);
                             return new CloudSyncResult

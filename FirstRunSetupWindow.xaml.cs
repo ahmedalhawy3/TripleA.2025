@@ -115,7 +115,7 @@ namespace SimpleAccountingAppNew
             {
                 Mode = "NewDatabase",
                 Username = username,
-                Password = password
+                Password = PasswordHasher.HashPassword(password)
             };
 
             File.WriteAllText(tempSettingsPath, System.Text.Json.JsonSerializer.Serialize(settings));
