@@ -41,107 +41,139 @@ namespace SimpleAccountingAppNew.Views
 
         private void Clients_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var accountsForm = new AccountsForm();
             accountsForm.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void ClientBalances_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var clientsSummaryPage = new ClientsSummaryPage();
             clientsSummaryPage.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Contracts_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var window = Window.GetWindow(this);
             window?.Hide();
             var contractsWindow = new ProfessionalContractsWindow();
             contractsWindow.Show();
             window?.Close();
+            App.EndWindowTransition();
         }
 
         private void Workflow_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var workflowDashboard = new WorkflowDashboard();
             workflowDashboard.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Suppliers_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var suppliersPage = new SuppliersPage();
             suppliersPage.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void PurchaseInvoices_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var purchaseInvoicesPage = new PurchaseInvoicesPage();
             purchaseInvoicesPage.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void SupplierPayments_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var supplierPaymentsPage = new SupplierPaymentsPage();
             supplierPaymentsPage.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void SupplierStatement_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var supplierStatementPage = new SupplierAccountStatementPage();
             supplierStatementPage.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Treasury_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var treasuryWindow = new TreasuryWindow();
             treasuryWindow.Owner = Window.GetWindow(this);
             treasuryWindow.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void OfficeExpenses_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
+            var currentWindow = Window.GetWindow(this);
             var officeAccountsForm = new OfficeAccountsForm();
-            officeAccountsForm.Owner = Window.GetWindow(this);
+            if (currentWindow != null)
+            {
+                officeAccountsForm.Owner = currentWindow;
+            }
             officeAccountsForm.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Employees_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var employeesPage = new EmployeesPage();
             employeesPage.Owner = Window.GetWindow(this);
             employeesPage.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Reports_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var reportsWindow = new AdvancedReportsWindow();
             reportsWindow.Owner = Window.GetWindow(this);
             reportsWindow.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Backup_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var backupWindow = new BackupRestoreWindow();
             backupWindow.Owner = Window.GetWindow(this);
             backupWindow.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Users_Click(object sender, RoutedEventArgs e)
         {
+            App.BeginWindowTransition();
             var userManagementPage = new UserManagementPage();
             userManagementPage.Show();
             CloseCurrentWindow();
+            App.EndWindowTransition();
         }
 
         private void Logout_Click(object sender, RoutedEventArgs e)

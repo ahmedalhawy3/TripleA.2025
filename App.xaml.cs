@@ -30,6 +30,7 @@ namespace SimpleAccountingAppNew
         private static UpdateService? _updateService;
         private static bool _shuttingDown = false;
         private static bool _startupComplete = false;
+        private static bool _transitioningWindows = false; // علم مؤقت لتعطيل شبكة الأمان أثناء الانتقال
 
         private static void InitializeLogging()
         {
@@ -205,6 +206,16 @@ namespace SimpleAccountingAppNew
             }
         }
 
+        public static void BeginWindowTransition()
+        {
+            _transitioningWindows = true;
+        }
+
+        public static void EndWindowTransition()
+        {
+            _transitioningWindows = false;
+        }
+
         public static void StopBackgroundServices()
         {
             try
@@ -292,7 +303,8 @@ namespace SimpleAccountingAppNew
                     if (sender is Window w)
                         w.Closed += (_, _) => Dispatcher.BeginInvoke(new Action(() =>
                         {
-                            if (!_shuttingDown && Current.Windows.Count == 0 && _startupComplete)
+                            // لا تغلق البرنامج أثناء الانتقال بين النوافذ
+                            if (!_shuttingDown && !_transitioningWindows && Current.Windows.Count == 0 && _startupComplete)
                             {
                                 ShutdownApplication();
                             }

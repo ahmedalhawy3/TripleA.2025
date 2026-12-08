@@ -29,84 +29,91 @@ namespace SimpleAccountingAppNew
 
         public OfficeAccountsForm()
         {
-            InitializeComponent();
-            _dbContext = new AppDbContext();
-            OfficeExpensesDataGrid.ItemsSource = _officeExpenses;
-
-            ExpenseTypeComboBox.ItemsSource = new List<string> { "مكتب", "شخصي" };
-            ExpenseTypeComboBox.SelectedValue = "مكتب";
-
-            ExpenseTypeFilterComboBox.ItemsSource = new List<string> { "الكل", "مكتب", "شخصي" };
-            ExpenseTypeFilterComboBox.SelectedValue = "الكل";
-
-            UpdateCategoriesBasedOnExpenseType();
-
-
-            MonthComboBox.ItemsSource = new List<string>
-            {
-                "الكل", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-                "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
-            };
-
-            // سنوات مفتوحة من 2010 إلى السنة الحالية + 3 سنوات مستقبلية
-            int currentYear = DateTime.Now.Year;
-            YearComboBox.ItemsSource = Enumerable.Range(2010, currentYear - 2010 + 4).Select(y => y.ToString()).ToList();
-            YearComboBox.SelectedValue = currentYear.ToString();
-
             try
             {
-                LoadCompanyLogo();
+                InitializeComponent();
+                _dbContext = new AppDbContext();
+                OfficeExpensesDataGrid.ItemsSource = _officeExpenses;
+
+                ExpenseTypeComboBox.ItemsSource = new List<string> { "مكتب", "شخصي" };
+                ExpenseTypeComboBox.SelectedValue = "مكتب";
+
+                ExpenseTypeFilterComboBox.ItemsSource = new List<string> { "الكل", "مكتب", "شخصي" };
+                ExpenseTypeFilterComboBox.SelectedValue = "الكل";
+
+                UpdateCategoriesBasedOnExpenseType();
+
+
+                MonthComboBox.ItemsSource = new List<string>
+                {
+                    "الكل", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+                };
+
+                // سنوات مفتوحة من 2010 إلى السنة الحالية + 3 سنوات مستقبلية
+                int currentYear = DateTime.Now.Year;
+                YearComboBox.ItemsSource = Enumerable.Range(2010, currentYear - 2010 + 4).Select(y => y.ToString()).ToList();
+                YearComboBox.SelectedValue = currentYear.ToString();
+
+                try
+                {
+                    LoadCompanyLogo();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"خطأ في تحميل شعار الشركة: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                try
+                {
+                    LoadEmployees();
+                    ReceiverEmployeeComboBox.ItemsSource = Employees;
+                    ReceiverEmployeeComboBox.DisplayMemberPath = "Name";
+                    EmployeeAdvanceComboBox.ItemsSource = Employees;
+                    EmployeeAdvanceComboBox.DisplayMemberPath = "Name";
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"خطأ في تحميل الموظفين: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                // قائمة ثابتة لطرق الدفع (4 حسابات رئيسية فقط)
+                TreasuryAccountComboBox.ItemsSource = new List<string> { "كاش", "حساب بنكي", "محفظة", "من العهدة" };
+
+                ExpenseTypeComboBox.SelectionChanged += ExpenseTypeComboBox_SelectionChanged;
+
+                try
+                {
+                    LoadOfficeExpenses();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"خطأ في تحميل المصروفات: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                try
+                {
+                    CategoryComboBox_SelectionChanged(null, null);
+                    UpdateCurrentTotal();
+                    UpdateStatistics();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"خطأ في تحديث الإحصائيات: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+
+                // دائماً في وضع إضافة جديد
+                _currentEditingExpense = null;
+                _isAddingOrEditing = true;
+                ClearInputFields();
+                EnableInputFields(true);
+                SaveButton.IsEnabled = true;
+                CancelButton.IsEnabled = true;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"خطأ في تحميل شعار الشركة: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"خطأ في تهيئة صفحة مصروفات المكتب:\n\n{ex.Message}\n\n{ex.StackTrace}", "خطأ في التهيئة", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-            try
-            {
-                LoadEmployees();
-                ReceiverEmployeeComboBox.ItemsSource = Employees;
-                ReceiverEmployeeComboBox.DisplayMemberPath = "Name";
-                EmployeeAdvanceComboBox.ItemsSource = Employees;
-                EmployeeAdvanceComboBox.DisplayMemberPath = "Name";
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"خطأ في تحميل الموظفين: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-
-            // قائمة ثابتة لطرق الدفع (4 حسابات رئيسية فقط)
-            TreasuryAccountComboBox.ItemsSource = new List<string> { "كاش", "حساب بنكي", "محفظة", "من العهدة" };
-
-            ExpenseTypeComboBox.SelectionChanged += ExpenseTypeComboBox_SelectionChanged;
-
-            try
-            {
-                LoadOfficeExpenses();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"خطأ في تحميل المصروفات: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-
-            try
-            {
-                CategoryComboBox_SelectionChanged(null, null);
-                UpdateCurrentTotal();
-                UpdateStatistics();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"خطأ في تحديث الإحصائيات: {ex.Message}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-
-            // دائماً في وضع إضافة جديد
-            _currentEditingExpense = null;
-            _isAddingOrEditing = true;
-            ClearInputFields();
-            EnableInputFields(true);
-            SaveButton.IsEnabled = true;
-            CancelButton.IsEnabled = true;
         }
 
         private void ExpenseTypeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
