@@ -551,6 +551,38 @@ namespace SimpleAccountingAppNew.Services
                 // التعارض القديم (لا تُكتب أي نسخة فوق الأخرى أبداً)
                 if (localChanged && remoteChanged && remoteFile != null)
                 {
+                    // تعارض وهمي؟ النسختان متطابقتان في المحتوى رغم أن
+                    // بصمات آخر مزامنة مفقودة/قديمة (مثلاً بعد قطع الاتصال
+                    // وإعادة الاتصال، حيث يمسح DisconnectAsync ملف الحالة).
+                    // قارن بصمة المحتوى، لا بصمة الملف: إذا تطابقتا أعد
+                    // تأسيس الحالة على النسخة المتطابقة وارجع «محدّثة».
+                    progress?.Report("جارٍ التحقق مما إذا كانت النسختان متطابقتين…");
+                    TryDeleteFile(DownloadTempPath);
+                    await DownloadFileAsync(service, remoteFile.Id, DownloadTempPath, cancellationToken);
+                    if (ValidateDatabaseFile(DownloadTempPath, out _))
+                    {
+                        string remoteContentHash = ComputeContentFingerprint(DownloadTempPath);
+                        if (string.Equals(remoteContentHash, localHash, StringComparison.OrdinalIgnoreCase))
+                        {
+                            state.RemoteFileId = remoteFile.Id;
+                            state.RemoteFolderId = folderId;
+                            state.LastSyncedLocalHash = localHash;
+                            state.LastSyncedRemoteMd5 = remoteFile.Md5Checksum;
+                            state.LastSyncedRemoteModifiedTime = remoteFile.ModifiedTime?.ToString("o");
+                            state.LastSyncUtc = DateTime.UtcNow;
+                            state.LastDirection = "UpToDate";
+                            state.PendingDownload = null;
+                            SaveState(state);
+                            TryDeleteFile(DownloadTempPath);
+                            return new CloudSyncResult
+                            {
+                                Status = CloudSyncStatus.UpToDate,
+                                Message = "قاعدة البيانات محدّثة — لا توجد تغييرات للمزامنة."
+                            };
+                        }
+                    }
+                    TryDeleteFile(DownloadTempPath);
+
                     string ancestorError = string.Empty;
                     if (File.Exists(AncestorPath) && ValidateDatabaseFile(AncestorPath, out ancestorError))
                     {
