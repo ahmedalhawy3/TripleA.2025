@@ -357,9 +357,7 @@ namespace SimpleAccountingAppNew
 
         private void OfficeExpensesButton_Click(object sender, RoutedEventArgs e)
         {
-            var window = new OfficeAccountsForm();
-            window.Owner = this; // Set owner so it closes when HomePage closes
-            OpenWindowWithFullScreen(window);
+            OpenWindowWithFullScreen(new OfficeAccountsForm());
         }
 
         private void TreasuryButton_Click(object sender, RoutedEventArgs e)

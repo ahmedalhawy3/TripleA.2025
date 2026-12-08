@@ -126,15 +126,31 @@ namespace SimpleAccountingAppNew.Views
         private void OfficeExpenses_Click(object sender, RoutedEventArgs e)
         {
             App.BeginWindowTransition();
-            var currentWindow = Window.GetWindow(this);
-            var officeAccountsForm = new OfficeAccountsForm();
-            if (currentWindow != null)
+
+            try
             {
-                officeAccountsForm.Owner = currentWindow;
+                // إنشاء نافذة مصروفات المكتب
+                var officeAccountsForm = new OfficeAccountsForm();
+
+                // فتح النافذة الجديدة بدون Owner
+                officeAccountsForm.Show();
+
+                // إغلاق النافذة القديمة
+                CloseCurrentWindow();
             }
-            officeAccountsForm.Show();
-            CloseCurrentWindow();
-            App.EndWindowTransition();
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"حدث خطأ أثناء فتح مصروفات المكتب:\n{ex.Message}",
+                    "خطأ",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+            }
+            finally
+            {
+                App.EndWindowTransition();
+            }
         }
 
         private void Employees_Click(object sender, RoutedEventArgs e)
